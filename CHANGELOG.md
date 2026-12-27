@@ -2,6 +2,16 @@
 
 ## 3.0.0 (in testing)
 
+**A score table for the rules**
+- rc80: `hyeongi score` (new, `hyeongi/score.py`) counts, for every rule and for the ML
+  detector, the sources it pointed at that were attackers and those that were not.
+  Only judges that do not guess count: an attack recording's attacker during that
+  recording (+1), what the user did by hand (block +1, unblock or `skip:` -1), and the
+  flow log showing that this host started the connection (-1). One rule, one source and
+  one day count once.
+  - It ends with proposals and changes nothing; the user decides.
+  - Prints no address unless `--sources` is given. Tests: 4 more (277).
+
 **What runs beside the daemon is in the repository**
 - rc79: the timers and scripts of the collecting host, the laptop's generator of benign
   connections and two benchmark scripts each existed on one machine only.
