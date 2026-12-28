@@ -3,6 +3,9 @@
 ## 3.0.0 (in testing)
 
 **One name: Pyraspis**
+- rc82: `migrate-from-hyeongi.sh` stopped at the first step on a host whose old units had
+  drop-in folders (`hyeongid.service.d`): it handed them to `rm`. They now move to the
+  new unit names, with the old name rewritten in their files. Found on the first real run.
 - rc81: everything that still carried the old name has the new one. Command `pyraspis`
   (the `hyeongi` command is gone), package `pyraspis`, units `pyraspisd`,
   `pyraspis-capture`, `pyraspis-xdp`, `pyraspis-ids`; folders `/etc/pyraspis` (config

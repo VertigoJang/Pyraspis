@@ -73,3 +73,4 @@ def test_the_script_that_moves_an_old_installation():
     s = read("packaging", "migrate-from-%s.sh" % OLD)
     order = [s.index(x) for x in ("practice.json", "disable --now", "mv /etc/$OLD /etc/$NEW", "install-xdp.sh\"", "install-services.sh\"", "install-capture.sh\"")]
     assert order == sorted(order)                # refuse first; stop; move; then XDP before the daemon, capture last
+    assert "service.d" in s and "$SYS/${OLD}d.service*" not in s       # drop-in folders are moved, not handed to rm

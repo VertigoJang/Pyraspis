@@ -6,7 +6,8 @@
 #   sudo bash packaging/migrate-from-hyeongi.sh [--capture-gb N]
 #
 # It stops and removes the old units (hyeongid, hyeongi-capture, hyeongi-xdp,
-# hyeongi-ids), the old nft tables and XDP pins, and the old commands; moves
+# hyeongi-ids; their drop-in folders go to the new unit names), the old nft tables and
+# XDP pins, and the old commands; moves
 # /etc/hyeongi, /var/lib/hyeongi and /var/log/hyeongi to /etc/pyraspis,
 # /var/lib/pyraspis and /var/log/pyraspis (the config becomes pyraspis.yaml, with the
 # old name rewritten in it and a copy kept as pyraspis.yaml.before-rename); renames
@@ -39,7 +40,14 @@ echo "[1] stopping and removing the old units"
 for u in ${OLD}d $OLD-capture $OLD-ids $OLD-xdp; do
   had $u && { systemctl disable --now $u 2>/dev/null || true; }
 done
-rm -f $SYS/${OLD}d.service* $SYS/$OLD-*.service*
+rm -f $SYS/${OLD}d.service $SYS/$OLD-*.service $SYS/${OLD}d.service.bak* $SYS/$OLD-*.service.bak*
+for d in $SYS/${OLD}d.service.d $SYS/$OLD-*.service.d; do      # drop-ins follow their unit to its new name
+  [[ -d $d ]] || continue
+  n="$(basename "$d")"; n="${n/${OLD}d/${NEW}d}"; n="${n/$OLD/$NEW}"
+  mv "$d" "$SYS/$n"
+  find "$SYS/$n" -type f -exec sed -i -E -e "s/(ollama-hold@)$OLD|$OLD(debian|-debian|pc)/\1@@KEEP@@\2/g" -e "s/${OLD}d/${NEW}d/g; s/$OLD/$NEW/g" -e "s/@@KEEP@@/$OLD/g" {} +
+  echo "    drop-ins: $(basename "$d") -> $n"
+done
 systemctl daemon-reload
 for fam in ip ip6; do nft delete table $fam $OLD 2>/dev/null || true; done
 [[ -d /sys/fs/bpf/$OLD ]] && rm -rf /sys/fs/bpf/$OLD
