@@ -24,7 +24,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import joblib
-from hyeongi.features import FEATURES
+from pyraspis.features import FEATURES
 from ml.eval import acted_on
 
 PROTO = {1: "ICMP", 6: "TCP", 17: "UDP", 58: "ICMPv6"}

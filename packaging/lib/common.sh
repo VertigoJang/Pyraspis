@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Shared helpers for HYEONGI's Linux installers: distro detection, package-name
+# Shared helpers for Pyraspis's Linux installers: distro detection, package-name
 # hints, AppArmor/SELinux handling. Sourced, not executed.
 
 # --- distro family -------------------------------------------------------------
@@ -55,13 +55,13 @@ pkg_name() {
 }
 
 # print "missing X -> <install command>" and exit unless the command exists
-# hyeongi-ids (Snort) installed but not running: is that on purpose?
-#   $1 = output of `systemctl is-enabled hyeongi-ids`,  $2 = the configured alert file
+# pyraspis-ids (Snort) installed but not running: is that on purpose?
+#   $1 = output of `systemctl is-enabled pyraspis-ids`,  $2 = the configured alert file
 # use-suricata.sh disables the unit and leaves the file; alerts then come from
 # Suricata's eve.json. A unit that is still enabled, or whose alert file is the one
 # Snort writes, should be running.
 ids_unit_off_on_purpose() {
-  [[ "$1" == disabled && "$2" != /var/log/hyeongi/snort/* ]]
+  [[ "$1" == disabled && "$2" != /var/log/pyraspis/snort/* ]]
 }
 
 need_cmd() {   # need_cmd <command> <logical package name>
@@ -113,7 +113,7 @@ apparmor_allow_tcpdump() {   # apparmor_allow_tcpdump <dir>
     mkdir -p /etc/apparmor.d/local
     touch "$local_file"
     if ! grep -qF "$dir/** rwk," "$local_file"; then
-      printf '# added by HYEONGI install-capture.sh\n%s/ r,\n%s/** rwk,\n' "$dir" "$dir" >> "$local_file"
+      printf '# added by Pyraspis install-capture.sh\n%s/ r,\n%s/** rwk,\n' "$dir" "$dir" >> "$local_file"
     fi
     apparmor_parser -r "$prof" && echo "[+] AppArmor: tcpdump may write to $dir ($local_file)"
   done
@@ -122,17 +122,17 @@ apparmor_allow_tcpdump() {   # apparmor_allow_tcpdump <dir>
 nologin_shell() { command -v nologin 2>/dev/null || echo /bin/false; }
 
 # --- practice mode -------------------------------------------------------------
-# `hyeongi practice start` stops every service and turns its start at boot off.
+# `pyraspis practice start` stops every service and turns its start at boot off.
 # An installer run meanwhile must not bring one back.
-PRACTICE_STATE=/var/lib/hyeongi/practice.json
+PRACTICE_STATE=/var/lib/pyraspis/practice.json
 practice_on() { [[ -e "$PRACTICE_STATE" ]]; }
 
 # enable_and_restart UNIT: the last step of an installer. In practice mode the
-# unit is installed and nothing else; `hyeongi practice end` starts what ran before.
+# unit is installed and nothing else; `pyraspis practice end` starts what ran before.
 enable_and_restart() {
   if practice_on; then
     echo "[=] practice mode is on: $1 is installed, but not enabled or started."
-    echo "    'sudo hyeongi practice end' brings back what ran before; a unit that is new: sudo systemctl enable --now $1"
+    echo "    'sudo pyraspis practice end' brings back what ran before; a unit that is new: sudo systemctl enable --now $1"
     return 0
   fi
   systemctl enable "$1" >/dev/null 2>&1

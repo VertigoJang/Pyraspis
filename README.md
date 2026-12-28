@@ -1,8 +1,8 @@
-<p align="center"><img src="assets/hyeongi-256.png" width="112" alt="Pyraspis logo"></p>
+<p align="center"><img src="assets/pyraspis-256.png" width="112" alt="Pyraspis logo"></p>
 
 <h1 align="center">Pyraspis</h1>
 
-<p align="center"><img src="assets/hyeongi-banner.png" alt="Pyraspis"></p>
+<p align="center"><img src="assets/pyraspis-banner.png" alt="Pyraspis"></p>
 
 ## 소개
 
@@ -12,9 +12,8 @@ Pyraspis(피라스피스)는 리눅스와 윈도우용 AI 방화벽입니다. �
 리눅스에서는 신뢰 네트워크를 지정할 수 있으며, 지정하면 탐지기는 그 네트워크에 있을 때만
 차단하고 다른 네트워크에서는 탐지만 합니다.
 
-3.0.0rc74까지의 이름은 HYEONGI였습니다. 명령어(`hyeongi`), 서비스(`hyeongid` 등), 경로
-(`/etc/hyeongi`, `/var/lib/hyeongi`), 저장소 주소에는 그 이름이 그대로 남아 있고, `pyraspis`
-명령은 `hyeongi`와 똑같이 동작합니다.
+3.0.0rc80까지는 명령어, 서비스, 경로의 이름이 hyeongi였습니다(프로젝트 이름은 3.0.0rc74까지
+HYEONGI). 그때 설치한 것은 `sudo bash packaging/migrate-from-hyeongi.sh`로 한 번에 옮깁니다.
 
 Pyraspis는 탐지와 집행을 분리한 구조입니다.
 
@@ -25,7 +24,7 @@ Pyraspis는 탐지와 집행을 분리한 구조입니다.
   로컬 LLM(Ollama)이 나머지의 오탐 가능성을 판단합니다. 오탐이면 설정에 넣을 `skip:` 줄을
   보고서에 적어 줍니다. 검토 단계는 읽기만 하며, 차단 목록과 설정은 사람이 고칩니다.
 
-탐지, 차단 만료, 검토는 데몬 `hyeongid` 하나가 맡습니다. 실행기 `hyeongi`로 상태를
+탐지, 차단 만료, 검토는 데몬 `pyraspisd` 하나가 맡습니다. 실행기 `pyraspis`로 상태를
 보고 차단 목록을 관리합니다.
 
 리눅스(RHEL·Rocky·Fedora, Debian·Ubuntu, Arch, openSUSE)와 윈도우 10·11을 지원합니다.
@@ -112,41 +111,41 @@ XDP)은 그 판단을 빠르고 적은 비용으로 집행합니다. 두 계층�
 ### 리눅스
 
 ```bash
-git clone https://github.com/VertigoJang/HYEONGI && cd HYEONGI
+git clone https://github.com/VertigoJang/Pyraspis && cd Pyraspis
 
 sudo bash packaging/install-capture.sh  wlp0s20f3                # 학습용 정상 트래픽 수집
-sudo bash packaging/install-services.sh --iface wlp0s20f3        # hyeongid, hyeongi 명령
+sudo bash packaging/install-services.sh --iface wlp0s20f3        # pyraspisd, pyraspis 명령
 sudo bash packaging/install-snort.sh    --iface wlp0s20f3 --community   # Snort 3 센서
 sudo bash packaging/install-xdp.sh      --iface wlp0s20f3        # 선택: XDP 집행
 
-hyeongi services      # 서비스 상태
-hyeongi logs          # 탐지 기록 확인
+pyraspis services      # 서비스 상태
+pyraspis logs          # 탐지 기록 확인
 ```
 
 `wlp0s20f3` 자리에는 사용하는 네트워크 인터페이스 이름을 넣습니다. 인터페이스 이름은
 `ip -o -4 route show default` 출력에서 `dev` 다음에 나옵니다.
 
-`install-services.sh`는 데몬 `hyeongid`를 systemd 서비스로 등록하고, `hyeongi`와
-`hyeongid` 명령을 `/usr/local/bin`에 연결합니다. 패킷 수집, Snort 센서, XDP 로더는 각각
-별도 서비스(`hyeongi-capture`, `hyeongi-ids`, `hyeongi-xdp`)입니다.
+`install-services.sh`는 데몬 `pyraspisd`를 systemd 서비스로 등록하고, `pyraspis`와
+`pyraspisd` 명령을 `/usr/local/bin`에 연결합니다. 패킷 수집, Snort 센서, XDP 로더는 각각
+별도 서비스(`pyraspis-capture`, `pyraspis-ids`, `pyraspis-xdp`)입니다.
 
 Snort 3 대신 배포판의 Suricata를 쓰려면 Suricata를 설치해 실행한 뒤
 `sudo bash packaging/use-suricata.sh`를 실행합니다. 자세한 내용은 `docs/linux.md`에 있습니다.
 
-모든 설정은 `/etc/hyeongi/hyeongi.yaml` 파일 하나에서 관리합니다. 설정을 바꾼 뒤에는
-`sudo systemctl restart hyeongid`로 데몬을 다시 시작합니다. 서비스별 상세 설명은
+모든 설정은 `/etc/pyraspis/pyraspis.yaml` 파일 하나에서 관리합니다. 설정을 바꾼 뒤에는
+`sudo systemctl restart pyraspisd`로 데몬을 다시 시작합니다. 서비스별 상세 설명은
 `docs/services.md`에 있습니다.
 
-`hyeongi`를 인자 없이 실행하면 배너와 명령 목록이 나옵니다.
+`pyraspis`를 인자 없이 실행하면 배너와 명령 목록이 나옵니다.
 
 ![Pyraspis 터미널](docs/figures/terminal-menu.png)
 
 주요 명령은 다음과 같습니다.
 
-- `hyeongi status`: 현재 차단 목록 확인
-- `sudo hyeongi block <IP>`, `sudo hyeongi unblock <IP>`: 수동 차단과 해제
-- `sudo hyeongi xdp`: XDP 집행 상태와 버린 패킷 수 확인
-- `sudo hyeongi report`: LLM 검토 보고서 즉시 생성
+- `pyraspis status`: 현재 차단 목록 확인
+- `sudo pyraspis block <IP>`, `sudo pyraspis unblock <IP>`: 수동 차단과 해제
+- `sudo pyraspis xdp`: XDP 집행 상태와 버린 패킷 수 확인
+- `sudo pyraspis report`: LLM 검토 보고서 즉시 생성
 
 `bash packaging/install-desktop.sh`를 실행하면 프로그램 메뉴에 Pyraspis 아이콘이 생기며,
 아이콘을 누르면 터미널에서 실행기가 열립니다.
@@ -156,22 +155,22 @@ Snort 3 대신 배포판의 Suricata를 쓰려면 Suricata를 설치해 실행�
 관리자 권한 PowerShell에서 실행합니다.
 
 ```powershell
-git clone https://github.com/VertigoJang/HYEONGI C:\HYEONGI
-cd C:\HYEONGI
+git clone https://github.com/VertigoJang/Pyraspis C:\Pyraspis
+cd C:\Pyraspis
 powershell -ExecutionPolicy Bypass -File packaging\windows\install.ps1
 
-.\hyeongi.cmd services      # 상태 확인
-.\hyeongi.cmd logs          # 탐지 기록 확인
+.\pyraspis.cmd services      # 상태 확인
+.\pyraspis.cmd logs          # 탐지 기록 확인
 ```
 
-설치 스크립트는 `hyeongid` 예약 작업(부팅 시 SYSTEM 권한으로 시작)과, Suricata가
-설치되어 있으면 `hyeongi-suricata` 예약 작업을 등록하고 시작 메뉴에 바로 가기를 만듭니다.
-설정 파일은 `C:\ProgramData\HYEONGI\hyeongi.yaml`입니다. 자세한 내용은
+설치 스크립트는 `pyraspisd` 예약 작업(부팅 시 SYSTEM 권한으로 시작)과, Suricata가
+설치되어 있으면 `pyraspis-suricata` 예약 작업을 등록하고 시작 메뉴에 바로 가기를 만듭니다.
+설정 파일은 `C:\ProgramData\Pyraspis\pyraspis.yaml`입니다. 자세한 내용은
 `docs/windows.md`에 있습니다.
 
 ## 데스크톱 앱
 
-설치 후 앱 메뉴의 **Pyraspis**를 누르면 창이 열립니다. 윈도우에서는 시작 메뉴의 HYEONGI를 누르고,
+설치 후 앱 메뉴의 **Pyraspis**를 누르면 창이 열립니다. 윈도우에서는 시작 메뉴의 Pyraspis를 누르고,
 관리자 권한 요청에 동의하면 됩니다.
 
 ![Pyraspis 앱](docs/figures/app-status.png)
@@ -187,21 +186,21 @@ powershell -ExecutionPolicy Bypass -File packaging\windows\install.ps1
 - 검토 보고서: LLM 검토 보고서를 읽고, 버튼으로 바로 검토 실행
 - 차단 켜기·끄기, 학습 데이터 수집 일시정지·재개
 
-앱은 일반 사용자 권한으로 돌고, 상태는 `hyeongid`가 몇 초마다 쓰는 상태 파일에서 읽습니다.
+앱은 일반 사용자 권한으로 돌고, 상태는 `pyraspisd`가 몇 초마다 쓰는 상태 파일에서 읽습니다.
 차단 해제나 설정 변경처럼 시스템을 바꾸는 버튼을 누를 때만 비밀번호(리눅스는 pkexec,
 윈도우는 사용자 계정 컨트롤)를 묻습니다. 리눅스에서는 PySide6가 필요합니다.
 
 ```bash
 python3 -m pip install --user PySide6-Essentials
 bash packaging/install-desktop.sh        # 앱 메뉴에 Pyraspis와 Pyraspis (terminal) 추가
-hyeongi stats                          # 터미널에서 같은 요약 보기
+pyraspis stats                          # 터미널에서 같은 요약 보기
 ```
 
 ## 머신러닝 모델 학습
 
 머신러닝 탐지는 학습된 모델이 있어야 켜집니다. 학습용 정상 트래픽은 두 가지 형태로 모입니다.
 
-- flow 기록: `hyeongid`가 끝난 연결(flow)마다 통계 특징을 `/var/lib/hyeongi/flows/`에
+- flow 기록: `pyraspisd`가 끝난 연결(flow)마다 통계 특징을 `/var/lib/pyraspis/flows/`에
   CSV로 남깁니다. 연결 하나에 수백 바이트라 몇 주 분량도 몇 GB 안에 들어갑니다. nfstream이
   설치되어 있으면 자동으로 켜집니다(`capture.enabled: auto`). 학습에는 이쪽을 씁니다.
   전체가 `capture.keep`(기본 100개 파일, 약 2 GB)을 넘으면 가장 오래된 파일부터 지우고, 지운
@@ -218,32 +217,32 @@ hyeongi stats                          # 터미널에서 같은 요약 보기
 
 실습 모드에서는 공격 실습을 그대로 공격 데이터로 남길 수 있습니다. 실습망의 인터페이스를
 지정해 녹화하면 패킷 헤더와 함께 공격 이름, 공격자와 피해자 주소가 기록됩니다. 정상
-데이터와는 다른 폴더(`/var/lib/hyeongi/attack`)에 저장됩니다.
+데이터와는 다른 폴더(`/var/lib/pyraspis/attack`)에 저장됩니다.
 
 ```bash
-sudo hyeongi practice record nmap-syn -i vboxnet0 --attacker 192.168.56.1 --victim 192.168.56.101
-sudo hyeongi practice record stop
-hyeongi practice records
+sudo pyraspis practice record nmap-syn -i vboxnet0 --attacker 192.168.56.1 --victim 192.168.56.101
+sudo pyraspis practice record stop
+pyraspis practice records
 ```
 
 실습 모드는 Pyraspis의 서비스만 멈춥니다. Pyraspis가 설치하지 않은 IDS(예: Suricata)는 일부러
 그대로 둡니다. 실습 공격에 그 IDS가 낸 경보는 녹화를 평가할 때 쓰는 자료이기 때문입니다.
 대신 LLM 검토는 실습 모드 구간의 경보를 빼고 보며, 몇 건을 뺐는지 보고서에 적습니다.
-함께 보려면 `python3 -m hyeongi.triage --include-practice`로 실행합니다.
+함께 보려면 `python3 -m pyraspis.triage --include-practice`로 실행합니다.
 
 ```bash
-python3 -m ml.make_dataset --flows "/var/lib/hyeongi/flows/*.csv" --label 0 --out ~/hyeongi-data/benign.csv
-python3 -m ml.make_dataset --pcap ~/hyeongi-data/attack.pcap --attacker-ip <공격자 IP> --this-host <이 컴퓨터 IP> --out ~/hyeongi-data/attack.csv
-hyeongi train --data ~/hyeongi-data/benign.csv --data ~/hyeongi-data/attack.csv --out ~/hyeongi-data/hyeongi.joblib
-hyeongi eval  --model ~/hyeongi-data/hyeongi.joblib --data <학습에 쓰지 않은 정상 트래픽>.csv --target-fpr 0.01 --record ~/hyeongi-data/eval.json
+python3 -m ml.make_dataset --flows "/var/lib/pyraspis/flows/*.csv" --label 0 --out ~/pyraspis-data/benign.csv
+python3 -m ml.make_dataset --pcap ~/pyraspis-data/attack.pcap --attacker-ip <공격자 IP> --this-host <이 컴퓨터 IP> --out ~/pyraspis-data/attack.csv
+pyraspis train --data ~/pyraspis-data/benign.csv --data ~/pyraspis-data/attack.csv --out ~/pyraspis-data/pyraspis.joblib
+pyraspis eval  --model ~/pyraspis-data/pyraspis.joblib --data <학습에 쓰지 않은 정상 트래픽>.csv --target-fpr 0.01 --record ~/pyraspis-data/eval.json
 ```
 
 `eval`은 학습에 쓰지 않은 정상 트래픽으로 오탐률을 측정하고, 목표 오탐률을 만족하는
-임계값을 알려 줍니다. 모델 파일을 `/var/lib/hyeongi/model.joblib`에 두고 설정 파일의
-`ml.threshold`를 바꾼 뒤 `sudo systemctl restart hyeongid`로 데몬을 다시 시작하면
+임계값을 알려 줍니다. 모델 파일을 `/var/lib/pyraspis/model.joblib`에 두고 설정 파일의
+`ml.threshold`를 바꾼 뒤 `sudo systemctl restart pyraspisd`로 데몬을 다시 시작하면
 머신러닝 탐지가 켜집니다.
 
-`train`은 모델 옆에 `hyeongi.joblib.train.json`을 남깁니다. 학습에 쓴 파일마다 sha256과 행
+`train`은 모델 옆에 `pyraspis.joblib.train.json`을 남깁니다. 학습에 쓴 파일마다 sha256과 행
 수가 적혀 있습니다. `eval`에 `--record 파일`을 주면 평가 결과도 모델과 데이터 파일의
 sha256과 함께 남습니다. 오탐률이나 탐지율을 인용할 때는 이 파일을 근거로 삼습니다.
 
@@ -257,14 +256,14 @@ sha256과 함께 남습니다. 오탐률이나 탐지율을 인용할 때는 이
 - 모든 차단은 `block_timeout`(기본 1시간)이 지나면 자동으로 해제됩니다.
 - 머신러닝 모델의 성능은 학습 데이터에 달려 있습니다. 모델을 사용하기 전에 `eval`로
   오탐률을 확인해야 합니다.
-- 리눅스에서 Pyraspis는 별도의 nftables 테이블(`ip hyeongi`, `ip6 hyeongi`)만 사용하며 firewalld나 ufw
-  규칙을 수정하지 않습니다. 윈도우에서는 `HYEONGI` 그룹의 방화벽 규칙만 만들고 지웁니다.
+- 리눅스에서 Pyraspis는 별도의 nftables 테이블(`ip pyraspis`, `ip6 pyraspis`)만 사용하며 firewalld나 ufw
+  규칙을 수정하지 않습니다. 윈도우에서는 `Pyraspis` 그룹의 방화벽 규칙만 만들고 지웁니다.
 
 ## 디렉터리 구성
 
-- `bin/`: 실행기 `hyeongi`와 데몬 `hyeongid`
-- `hyeongi.cmd`: 윈도우 실행기
-- `hyeongi/`: 방화벽 서비스 (데몬, 차단 목록, IDS 연동, 머신러닝 탐지기, LLM 검토, XDP 집행,
+- `bin/`: 실행기 `pyraspis`와 데몬 `pyraspisd`
+- `pyraspis.cmd`: 윈도우 실행기
+- `pyraspis/`: 방화벽 서비스 (데몬, 차단 목록, IDS 연동, 머신러닝 탐지기, LLM 검토, XDP 집행,
   윈도우 방화벽 집행, 설정)
 - `ml/`: 학습 데이터 생성, 모델 학습, 오탐률 평가
 - `benchmark/`: 집행 계층 성능 측정 도구
@@ -276,5 +275,5 @@ sha256과 함께 남습니다. 오탐률이나 탐지율을 인용할 때는 이
 
 ## 라이선스
 
-MIT 라이선스입니다. 단, XDP 프로그램(`hyeongi/bpf/hyeongi_xdp.c`)은 커널이 BPF 프로그램에
+MIT 라이선스입니다. 단, XDP 프로그램(`pyraspis/bpf/pyraspis_xdp.c`)은 커널이 BPF 프로그램에
 GPL 호환 라이선스 표기를 요구하기 때문에 MIT와 GPL-2.0 이중 라이선스로 배포합니다.

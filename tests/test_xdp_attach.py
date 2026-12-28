@@ -8,7 +8,7 @@ import os
 import pytest
 
 from conftest import MULTI, NAMED, NOID, NONE, OTHER, SINGLE
-from hyeongi import blocklist, xdp
+from pyraspis import blocklist, xdp
 
 
 @pytest.mark.parametrize("net,want", [
@@ -187,6 +187,6 @@ def test_load_does_not_wait_for_an_interface_that_is_there(bpftool):
 
 
 def test_the_unit_tries_again_after_a_failed_load():
-    unit = open(os.path.join(os.path.dirname(__file__), "..", "packaging", "hyeongi-xdp.service")).read()
+    unit = open(os.path.join(os.path.dirname(__file__), "..", "packaging", "pyraspis-xdp.service")).read()
     assert "Restart=on-failure" in unit and "RestartSec=10" in unit
     assert "StartLimitIntervalSec=300" in unit.split("[Service]")[0]

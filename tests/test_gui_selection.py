@@ -1,4 +1,4 @@
-"""The app (hyeongi/gui.py): the selection stays on the IP, and the names the
+"""The app (pyraspis/gui.py): the selection stays on the IP, and the names the
 logic leans on survive a restyling.
 
 The first tests read the source only and run everywhere. The rest open the
@@ -8,7 +8,7 @@ import ast, os, time
 
 import pytest
 
-SRC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "hyeongi", "gui.py")
+SRC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pyraspis", "gui.py")
 METHODS = {"refresh", "_practice_ui", "_services_ui", "_warn", "selected_ip", "block", "unblock",
            "add_skip", "toggle_enforce", "toggle_power", "toggle_practice", "toggle_record",
            "toggle_pause", "ctl", "_done"}
@@ -39,7 +39,7 @@ def test_the_app_needs_nothing_but_pyside6():
             tops |= {a.name.split(".")[0] for a in x.names}
         elif isinstance(x, ast.ImportFrom):
             tops.add(x.module.split(".")[0])
-    assert tops <= {"datetime", "html", "os", "shutil", "sys", "time", "PySide6", "hyeongi"}
+    assert tops <= {"datetime", "html", "os", "shutil", "sys", "time", "PySide6", "pyraspis"}
 
 
 def test_the_power_button_is_read_by_its_text_and_danger_has_a_style():
@@ -73,10 +73,10 @@ def state(ips, alerts=()):
 def win(monkeypatch):
     pytest.importorskip("PySide6")
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
-    from hyeongi import gui, status, practice, practicerec
+    from pyraspis import gui, status, practice, practicerec
     box = {"s": state(["203.0.113.7", "198.51.100.23"]), "ctl": [], "asked": []}
     monkeypatch.setattr(status, "read", lambda path=None: box["s"])
-    monkeypatch.setattr(status, "live_services", lambda s=None, stale=60: {"hyeongid": "active"})
+    monkeypatch.setattr(status, "live_services", lambda s=None, stale=60: {"pyraspisd": "active"})
     monkeypatch.setattr(practice, "state", lambda: None)
     monkeypatch.setattr(practicerec, "running", lambda: None)
     monkeypatch.setattr(gui.QMessageBox, "information", lambda *a, **k: box["asked"].append(a[2]))

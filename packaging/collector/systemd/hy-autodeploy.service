@@ -1,5 +1,5 @@
 [Unit]
-Description=HYEONGI: fetch a new rc, test it, deploy it
+Description=Pyraspis: fetch a new rc, test it, deploy it
 After=network-online.target
 
 [Service]

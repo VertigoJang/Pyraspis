@@ -16,7 +16,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import classification_report, confusion_matrix
 import sys
-from hyeongi.features import FEATURES
+from pyraspis.features import FEATURES
 from ml import record
 from ml.eval import acted_on, starts
 

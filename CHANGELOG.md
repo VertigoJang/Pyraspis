@@ -2,6 +2,23 @@
 
 ## 3.0.0 (in testing)
 
+**One name: Pyraspis**
+- rc81: everything that still carried the old name has the new one. Command `pyraspis`
+  (the `hyeongi` command is gone), package `pyraspis`, units `pyraspisd`,
+  `pyraspis-capture`, `pyraspis-xdp`, `pyraspis-ids`; folders `/etc/pyraspis` (config
+  `pyraspis.yaml`), `/var/lib/pyraspis`, `/var/log/pyraspis`; nft tables `ip pyraspis`,
+  `ip6 pyraspis`; XDP pins `/sys/fs/bpf/pyraspis`; `PYRASPIS_CONFIG`,
+  `PYRASPIS_CAPTURE_GB`; ML alerts read `Pyraspis-ML`; on Windows `%ProgramData%\Pyraspis`
+  and `pyraspis.cmd` (renamed by the same rule, not run on Windows). The entries below
+  keep the names of their time.
+  - `packaging/migrate-from-hyeongi.sh` (new) moves an installation made up to rc80:
+    stops and removes the old units, tables, pins and commands, moves the three folders
+    and the config, renames the capture account, installs this checkout's units. It
+    refuses during practice mode and when the new folders exist.
+  - The terminal banner no longer carries the line about the old name.
+  - Tests: `test_name.py` rewritten: the old name is nowhere but the changelog, one
+    README sentence, one section of docs/linux.md and the migration script (277).
+
 **A score table for the rules**
 - rc80: `hyeongi score` (new, `hyeongi/score.py`) counts, for every rule and for the ML
   detector, the sources it pointed at that were attackers and those that were not.

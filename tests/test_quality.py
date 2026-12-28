@@ -1,10 +1,10 @@
-"""`hyeongi quality`: what a day of the flow log holds."""
+"""`pyraspis quality`: what a day of the flow log holds."""
 import csv, datetime, json, os, time
 
 import pytest
 
-from hyeongi import quality
-from hyeongi.flowlog import META
+from pyraspis import quality
+from pyraspis.flowlog import META
 
 DAY = datetime.date(2026, 12, 19)
 T0 = datetime.datetime(2026, 12, 19).timestamp()

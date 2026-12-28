@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Render assets/hyeongi.svg to the two icon files that are not text:
+"""Render assets/pyraspis.svg to the two icon files that are not text:
 
-  assets/hyeongi-256.png   README, Linux desktop entry (install-desktop.sh)
-  assets/hyeongi.ico       Windows shortcuts (16, 24, 32, 48, 64, 128, 256 px)
+  assets/pyraspis-256.png   README, Linux desktop entry (install-desktop.sh)
+  assets/pyraspis.ico       Windows shortcuts (16, 24, 32, 48, 64, 128, 256 px)
 
 Run it after changing the SVG:
   python3 assets/make_icons.py        (needs PySide6, which the app needs anyway)
@@ -45,11 +45,11 @@ def ico(pngs):
 
 def main():
     app = QGuiApplication.instance() or QGuiApplication([])
-    r = QSvgRenderer(os.path.join(HERE, "hyeongi.svg"))
+    r = QSvgRenderer(os.path.join(HERE, "pyraspis.svg"))
     if not r.isValid():
-        sys.exit("assets/hyeongi.svg could not be read")
+        sys.exit("assets/pyraspis.svg could not be read")
     pngs = [(s, png(r, s)) for s in SIZES]
-    for name, data in (("hyeongi-256.png", dict(pngs)[256]), ("hyeongi.ico", ico(pngs))):
+    for name, data in (("pyraspis-256.png", dict(pngs)[256]), ("pyraspis.ico", ico(pngs))):
         with open(os.path.join(HERE, name), "wb") as f:
             f.write(data)
         print(f"{len(data):>7} bytes  assets/{name}")

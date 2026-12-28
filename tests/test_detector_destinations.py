@@ -10,9 +10,9 @@ import types
 
 import pytest
 
-from hyeongi import ml_detector
-from hyeongi.flowpart import START
-from hyeongi.policy import to_everyone
+from pyraspis import ml_detector
+from pyraspis.flowpart import START
+from pyraspis.policy import to_everyone
 
 ME, NEIGHBOUR, SERVER = "192.168.35.33", "192.168.35.166", "203.0.113.7"
 
@@ -70,5 +70,5 @@ def test_without_this_hosts_addresses_only_the_form_counts(monkeypatch):
     flows = [udp(NEIGHBOUR, 5353, "224.0.0.251", 5353, 0),
              udp(NEIGHBOUR, 138, "192.168.35.255", 138, 1),
              udp(SERVER, 40001, ME, 53, 2)]
-    judged, _, _ = run(monkeypatch, flows)                           # hyeongi.ml_detector run on its own
+    judged, _, _ = run(monkeypatch, flows)                           # pyraspis.ml_detector run on its own
     assert judged == ["192.168.35.255", ME]

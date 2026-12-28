@@ -1,4 +1,4 @@
-"""HYEONGI benign traffic target: answers UDP datagrams on port 8053 with as
+"""Pyraspis benign traffic target: answers UDP datagrams on port 8053 with as
 many random bytes as the first two bytes ask for (16 to 1200), like a small
 query service or the far end of a voice call. Only the home network, Tailscale
 and this host get an answer, at most 400 answers a second in all."""

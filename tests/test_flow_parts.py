@@ -6,8 +6,8 @@ pieces of this host's own downloads look like flows from the server."""
 import sys
 import types
 
-from hyeongi import ml_detector
-from hyeongi.flowpart import CONT, MID, START, Origins, belongs_nowhere, log_dir, starts_here
+from pyraspis import ml_detector
+from pyraspis.flowpart import CONT, MID, START, Origins, belongs_nowhere, log_dir, starts_here
 
 ME, SERVER, GUEST = "192.168.0.10", "203.0.113.7", "192.168.0.23"
 

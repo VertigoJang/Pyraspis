@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# selftest.sh — check a HYEONGI install end to end (Linux).
+# selftest.sh — check a Pyraspis install end to end (Linux).
 #
 #   sudo bash packaging/selftest.sh
 #
@@ -30,8 +30,8 @@ TEST_IP6=2001:db8::250      # RFC 3849 documentation prefix, never routed
 
 # ---------------------------------------------------------------- system ----
 section "system"
-VER="$(python3 -m hyeongi.diag version 2>/dev/null || echo '?')"
-echo "  hyeongi : $VER"
+VER="$(python3 -m pyraspis.diag version 2>/dev/null || echo '?')"
+echo "  pyraspis : $VER"
 echo "  distro    : $(. /etc/os-release 2>/dev/null; echo "${PRETTY_NAME:-unknown}") (family: $(distro_family))"
 echo "  kernel    : $(uname -r)"
 echo "  python    : $(python3 --version 2>&1)"
@@ -44,7 +44,7 @@ command -v nft >/dev/null && pass "nft" || fail "nft missing -> $(pkg_install_cm
 
 # ---------------------------------------------------------------- config ----
 section "config"
-CONF_JSON="$(python3 -m hyeongi.diag config 2>&1)"
+CONF_JSON="$(python3 -m pyraspis.diag config 2>&1)"
 if ! printf '%s' "$CONF_JSON" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null; then
   fail "config does not load: $CONF_JSON"
   printf '\nsummary: %d pass, %d warn, %d fail\n' "$PASS" "$WARN" "$FAIL"; exit "$FAIL"
@@ -65,17 +65,17 @@ done
 section "services"
 unit_state() { systemctl is-active "$1" 2>/dev/null; }
 installed() { [[ -f "/etc/systemd/system/$1.service" ]]; }
-[[ "$(unit_state hyeongid)" == active ]] && pass "hyeongid active" \
-  || fail "hyeongid not active -> journalctl -u hyeongid -n 30"
-for u in hyeongi-capture hyeongi-ids hyeongi-xdp; do
+[[ "$(unit_state pyraspisd)" == active ]] && pass "pyraspisd active" \
+  || fail "pyraspisd not active -> journalctl -u pyraspisd -n 30"
+for u in pyraspis-capture pyraspis-ids pyraspis-xdp; do
   if installed "$u"; then
     if [[ "$(unit_state $u)" == active ]]; then pass "$u active"
-    elif [[ "$u" == hyeongi-ids ]] && ids_unit_off_on_purpose "$(systemctl is-enabled "$u" 2>/dev/null)" "$ALERT"; then
+    elif [[ "$u" == pyraspis-ids ]] && ids_unit_off_on_purpose "$(systemctl is-enabled "$u" 2>/dev/null)" "$ALERT"; then
       echo "  [ -- ] $u installed, switched off (alerts are read from $ALERT)"
     else fail "$u installed but not active -> journalctl -u $u -n 30"; fi
   else
     case "$u" in
-      hyeongi-xdp) [[ "$BACKEND" == xdp ]] && fail "backend is xdp but hyeongi-xdp is not installed" || echo "  [ -- ] $u not installed (backend $BACKEND)";;
+      pyraspis-xdp) [[ "$BACKEND" == xdp ]] && fail "backend is xdp but pyraspis-xdp is not installed" || echo "  [ -- ] $u not installed (backend $BACKEND)";;
       *) echo "  [ -- ] $u not installed";;
     esac
   fi
@@ -84,16 +84,16 @@ done
 # ----------------------------------------------------------- enforcement ----
 section "enforcement ($BACKEND)"
 if [[ "$BACKEND" == xdp ]]; then
-  python3 -m hyeongi.xdp status >/tmp/hyeongi-selftest.$$ 2>&1
-  grep -q "loaded (" /tmp/hyeongi-selftest.$$ \
-    && pass "XDP loaded: $(grep -m1 'attached to' /tmp/hyeongi-selftest.$$ | sed 's/^ *//')" \
-    || fail "XDP not loaded: $(head -1 /tmp/hyeongi-selftest.$$)"
-  rm -f /tmp/hyeongi-selftest.$$
+  python3 -m pyraspis.xdp status >/tmp/pyraspis-selftest.$$ 2>&1
+  grep -q "loaded (" /tmp/pyraspis-selftest.$$ \
+    && pass "XDP loaded: $(grep -m1 'attached to' /tmp/pyraspis-selftest.$$ | sed 's/^ *//')" \
+    || fail "XDP not loaded: $(head -1 /tmp/pyraspis-selftest.$$)"
+  rm -f /tmp/pyraspis-selftest.$$
 fi
-if [[ "$BACKEND" == nft ]] && ! { nft list table ip hyeongi && nft list table ip6 hyeongi; } >/dev/null 2>&1; then
-  warn "nft tables 'ip hyeongi' / 'ip6 hyeongi' not both there yet (hyeongid creates them on start)"
+if [[ "$BACKEND" == nft ]] && ! { nft list table ip pyraspis && nft list table ip6 pyraspis; } >/dev/null 2>&1; then
+  warn "nft tables 'ip pyraspis' / 'ip6 pyraspis' not both there yet (pyraspisd creates them on start)"
 fi
-BL=(python3 -m hyeongi.blocklist --backend "$BACKEND")
+BL=(python3 -m pyraspis.blocklist --backend "$BACKEND")
 for T in "$TEST_IP" "$TEST_IP6"; do
   if "${BL[@]}" add "$T" --timeout 2m >/dev/null 2>&1; then
     if "${BL[@]}" list 2>/dev/null | grep -qw -- "$T"; then pass "add $T -> listed"
@@ -108,7 +108,7 @@ done
 
 # --------------------------------------------------------------- detection ---
 section "detection"
-python3 -m hyeongi.diag parse >/dev/null 2>&1 && pass "alert parser reads Snort 3 and Suricata lines" || fail "alert parser"
+python3 -m pyraspis.diag parse >/dev/null 2>&1 && pass "alert parser reads Snort 3 and Suricata lines" || fail "alert parser"
 if [[ "$(cfg ids)" != True ]]; then
   echo "  [ -- ] ids disabled in config"
 elif [[ -r "$ALERT" ]]; then
@@ -124,18 +124,18 @@ else echo "  [ -- ] no ML model yet ($(cfg model)) — ML detection off until tr
 
 # ---------------------------------------------------------------- capture ----
 section "capture"
-if installed hyeongi-capture; then
-  NEWEST="$(ls -t /var/lib/hyeongi/benign*.pcap* 2>/dev/null | head -1)"
+if installed pyraspis-capture; then
+  NEWEST="$(ls -t /var/lib/pyraspis/benign*.pcap* 2>/dev/null | head -1)"
   if [[ -n "$NEWEST" ]]; then
     AGE=$(( $(date +%s) - $(stat -c %Y "$NEWEST") ))
-    SIZE="$(du -sh /var/lib/hyeongi 2>/dev/null | cut -f1)"
+    SIZE="$(du -sh /var/lib/pyraspis 2>/dev/null | cut -f1)"
     (( AGE < 600 )) && pass "capture writing: $NEWEST (${AGE}s ago, total $SIZE)" \
       || warn "newest capture file is ${AGE}s old: $NEWEST (no traffic, or tcpdump stuck)"
   else
-    fail "hyeongi-capture installed but no /var/lib/hyeongi/benign*.pcap* (SELinux/AppArmor? journalctl -u hyeongi-capture)"
+    fail "pyraspis-capture installed but no /var/lib/pyraspis/benign*.pcap* (SELinux/AppArmor? journalctl -u pyraspis-capture)"
   fi
 else
-  echo "  [ -- ] hyeongi-capture not installed"
+  echo "  [ -- ] pyraspis-capture not installed"
 fi
 
 FLOWDIR="$(printf '%s' "$CONF_JSON" | python3 -c 'import json,sys; print(json.load(sys.stdin)["flows"])')"
@@ -148,7 +148,7 @@ if python3 -c 'import nfstream' 2>/dev/null; then
     (( AGE < 900 )) && pass "flow log: $ROWS flows in $FLOWDIR (newest ${AGE}s ago)" \
       || warn "flow log: newest file is ${AGE}s old ($NEWEST)"
   else
-    warn "flow log: no CSV in $FLOWDIR yet (written as flows finish; journalctl -u hyeongid | grep flows)"
+    warn "flow log: no CSV in $FLOWDIR yet (written as flows finish; journalctl -u pyraspisd | grep flows)"
   fi
 else
   warn "nfstream not installed: no flow log and no ML (pip install nfstream)"
@@ -156,7 +156,7 @@ fi
 
 # ----------------------------------------------------------- check (LLM) ----
 section "check (LLM triage)"
-CTX="$(python3 -m hyeongi.diag network)"
+CTX="$(python3 -m pyraspis.diag network)"
 [[ "$CTX" == *"dns=-"* ]] && warn "could not read this host's DNS servers ($CTX)" || pass "local network: $CTX"
 HOST="$(cfg host)"; LLM="$(cfg llm)"
 TAGS="$(python3 -c "import urllib.request,sys; print(urllib.request.urlopen('$HOST/api/tags', timeout=5).read().decode())" 2>/dev/null)"
@@ -167,10 +167,10 @@ elif printf '%s' "$TAGS" | grep -q "\"$LLM\""; then
 else
   warn "Ollama at $HOST is up but model $LLM is missing -> ollama pull $LLM"
 fi
-if python3 -m hyeongi.triage --print-prompt --alert-file "$ALERT" --backend "$BACKEND" >/dev/null 2>&1; then
+if python3 -m pyraspis.triage --print-prompt --alert-file "$ALERT" --backend "$BACKEND" >/dev/null 2>&1; then
   pass "triage builds its prompt"
 else
-  fail "triage: $(python3 -m hyeongi.triage --print-prompt --alert-file "$ALERT" --backend "$BACKEND" 2>&1 | tail -1)"
+  fail "triage: $(python3 -m pyraspis.triage --print-prompt --alert-file "$ALERT" --backend "$BACKEND" 2>&1 | tail -1)"
 fi
 
 printf '\nsummary: %d pass, %d warn, %d fail\n' "$PASS" "$WARN" "$FAIL"

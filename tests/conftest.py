@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from hyeongi import xdp  # noqa: E402
+from pyraspis import xdp  # noqa: E402
 
 
 class Result:
@@ -32,10 +32,10 @@ NOID = [{"xdp": [{"devname": "wlan0", "ifindex": 3, "mode": "generic"}]}]
 @pytest.fixture
 def bpftool(monkeypatch, tmp_path):
     """fake = bpftool(net_json, prog_id=57, attach_ok=True) puts a fake bpftool
-    behind hyeongi.xdp: the pinned program has id `prog_id`, `net show` answers
+    behind pyraspis.xdp: the pinned program has id `prog_id`, `net show` answers
     `net_json`, and `net attach` works or fails. fake.calls lists every command,
     fake.state["net"] is the current `net show` answer, fake.iface_file is the
-    stand-in for /run/hyeongi-xdp.iface."""
+    stand-in for /run/pyraspis-xdp.iface."""
 
     class Fake:
         def __init__(self):

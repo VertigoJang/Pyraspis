@@ -9,7 +9,7 @@ import pytest
 
 pytest.importorskip("pandas")
 
-from hyeongi.features import FEATURES   # noqa: E402
+from pyraspis.features import FEATURES   # noqa: E402
 from ml import make_dataset             # noqa: E402
 
 ME, SERVER, GUEST = "192.168.0.10", "203.0.113.7", "192.168.0.23"
@@ -212,7 +212,7 @@ def from_pcap(monkeypatch, tmp_path, capsys, *more):
 
 
 def test_a_pcap_is_cut_with_the_timeouts_of_the_live_detector(monkeypatch, tmp_path, capsys):
-    from hyeongi.config import DEFAULTS
+    from pyraspis.config import DEFAULTS
     call, out = from_pcap(monkeypatch, tmp_path, capsys)
     assert (call["idle_timeout"], call["active_timeout"]) == (DEFAULTS["ml"]["idle"], DEFAULTS["ml"]["active"]) == (15, 120)
     assert "idle 15 s, active 120 s" in out

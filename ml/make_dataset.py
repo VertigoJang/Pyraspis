@@ -9,15 +9,15 @@ appear as 172.16.0.1 in victim-side captures).
 
   python3 -m ml.make_dataset --pcap attack.pcap --pcap benign.pcap \
       --attacker-ip 203.0.113.66 --out flows.csv
-  python  -m ml.make_dataset --flows "C:/ProgramData/HYEONGI/flows/*.csv" --label 0 --out benign.csv
+  python  -m ml.make_dataset --flows "C:/ProgramData/Pyraspis/flows/*.csv" --label 0 --out benign.csv
 
 Networks: flow logs since 3.0.0rc34 carry a `net` column (the name given with
-`hyeongi name-here`, else gw-xxxxxxxx, else unknown); older rows and PCAPs
+`pyraspis name-here`, else gw-xxxxxxxx, else unknown); older rows and PCAPs
 get "unknown" unless --set-net names them. The output keeps the column, so
 you can train on some networks and evaluate on others:
 
-  python3 -m ml.make_dataset --flows "/var/lib/hyeongi/flows/*.csv" --label 0 --net home --out home.csv
-  python3 -m ml.make_dataset --flows "/var/lib/hyeongi/flows/*.csv" --label 0 --exclude-net home --out other.csv
+  python3 -m ml.make_dataset --flows "/var/lib/pyraspis/flows/*.csv" --label 0 --net home --out home.csv
+  python3 -m ml.make_dataset --flows "/var/lib/pyraspis/flows/*.csv" --label 0 --exclude-net home --out other.csv
   python3 -m ml.make_dataset --pcap lab.pcap --attacker-ip 10.199.0.2 --set-net lab --out lab.csv
 
 Direction: flow logs since 3.0.0rc37 carry `dir` ("in" = another host started
@@ -28,7 +28,7 @@ that cannot be told (the attacker is in as many flows as the victim): name
 this host with --this-host there. The live detectors only act on inbound
 flows, so build benign training/evaluation data from those:
 
-  python3 -m ml.make_dataset --flows "/var/lib/hyeongi/flows/*.csv" --label 0 --dir in --out benign-in.csv
+  python3 -m ml.make_dataset --flows "/var/lib/pyraspis/flows/*.csv" --label 0 --dir in --out benign-in.csv
 
 Part: flow logs since 3.0.0rc46 carry `part`: "start" (the connection starts in
 this record), "cont" (a later piece of a connection seen before) or "mid" (a
@@ -37,11 +37,11 @@ records, and before rc46 `dir` came from the source of each record, so in
 older logs the later pieces of this host's own connections are marked "in".
 For rows without `part` (older logs, PCAPs) both are worked out again here, in
 time order over all the inputs, the way the live detector does it since rc46
-(hyeongi.flowpart): `part` from the SYN and the records seen before, `dir` from
+(pyraspis.flowpart): `part` from the SYN and the records seen before, `dir` from
 whoever started the connection. The logs themselves are not changed, and
 --no-replay keeps what they say.
 
-  python3 -m ml.make_dataset --flows "/var/lib/hyeongi/flows/*.csv" --label 0 --dir in --part start --out benign-in.csv
+  python3 -m ml.make_dataset --flows "/var/lib/pyraspis/flows/*.csv" --label 0 --dir in --part start --out benign-in.csv
 
 Source: every row keeps the name of the input file it came from (`source`) and
 the time of its first packet in ms (`first_ms`), so a dataset can later be split
@@ -79,9 +79,9 @@ import argparse, ipaddress, os, re
 from datetime import datetime
 import numpy as np
 import pandas as pd
-from hyeongi.config import DEFAULTS
-from hyeongi.features import FEATURES
-from hyeongi.flowpart import Origins
+from pyraspis.config import DEFAULTS
+from pyraspis.features import FEATURES
+from pyraspis.flowpart import Origins
 
 REPLAY_NEEDS = ("protocol", "src_port", "dst_port", "src2dst_syn_packets", "src2dst_ack_packets",
                 "src2dst_packets", "dst2src_syn_packets", "dst2src_packets", "dst2src_rst_packets",
@@ -272,7 +272,7 @@ def main():
                          "the configuration defaults, what the live detector uses)")
     ap.add_argument("--active", type=int, default=DEFAULTS["ml"]["active"], metavar="S",
                     help="PCAPs: cut a flow record every S seconds (default: ml.active of the "
-                         "configuration defaults). Give both as the host's hyeongi.yaml has them, "
+                         "configuration defaults). Give both as the host's pyraspis.yaml has them, "
                          "if it changes them")
     ap.add_argument("--max-per-source", type=int, default=None, metavar="N",
                     help="keep at most N rows of each input (each PCAP or flow file), picked at random "

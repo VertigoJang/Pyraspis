@@ -1,5 +1,5 @@
 [Unit]
-Description=HYEONGI mini PC: EF-marked traffic check every 2 minutes
+Description=Pyraspis mini PC: EF-marked traffic check every 2 minutes
 
 [Timer]
 OnBootSec=3min

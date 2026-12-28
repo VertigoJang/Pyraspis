@@ -1,4 +1,4 @@
-"""The icon: assets/hyeongi.svg is the source, the PNG and the ICO are rendered from it."""
+"""The icon: assets/pyraspis.svg is the source, the PNG and the ICO are rendered from it."""
 import os, struct
 import xml.etree.ElementTree as ET
 
@@ -8,14 +8,14 @@ ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 
 
 def test_the_svg_is_a_square_drawing_qt_can_scale():
-    root = ET.parse(os.path.join(ASSETS, "hyeongi.svg")).getroot()
+    root = ET.parse(os.path.join(ASSETS, "pyraspis.svg")).getroot()
     assert root.tag == "{http://www.w3.org/2000/svg}svg"
     x, y, w, h = map(float, root.get("viewBox").split())
     assert (x, y) == (0, 0) and w == h > 0
 
 
 def test_the_colours_are_a_hoplites_and_the_eyes_stay_cyan():
-    svg = open(os.path.join(ASSETS, "hyeongi.svg"), encoding="utf-8").read()
+    svg = open(os.path.join(ASSETS, "pyraspis.svg"), encoding="utf-8").read()
     heads, shields = svg.split("<g ")[1:4], svg.split("<g ")[4:7]
     for g in heads:
         assert g.count('fill="#A8232B"') == 1 and g.count('fill="#B88A3C"') == 1       # crimson crest, bronze helmet
@@ -32,7 +32,7 @@ def test_the_ico_holds_every_size_as_a_png(tmp_path):
     spec = importlib.util.spec_from_file_location("make_icons", os.path.join(ASSETS, "make_icons.py"))
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
     app = m.QGuiApplication.instance() or m.QGuiApplication([])
-    r = m.QSvgRenderer(os.path.join(ASSETS, "hyeongi.svg"))
+    r = m.QSvgRenderer(os.path.join(ASSETS, "pyraspis.svg"))
     assert r.isValid()
     pngs = [(s, m.png(r, s)) for s in m.SIZES]
     data = m.ico(pngs)

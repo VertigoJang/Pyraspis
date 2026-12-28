@@ -13,7 +13,7 @@ pytest.importorskip("joblib")
 import joblib                           # noqa: E402
 import pandas as pd                     # noqa: E402
 
-from hyeongi.features import FEATURES   # noqa: E402
+from pyraspis.features import FEATURES   # noqa: E402
 from ml import eval as ml_eval          # noqa: E402
 from ml import fp_report, record, train   # noqa: E402
 

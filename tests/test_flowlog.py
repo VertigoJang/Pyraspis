@@ -7,8 +7,8 @@ import os
 import shutil
 import types
 
-from hyeongi import flowlog
-from hyeongi.features import FEATURES
+from pyraspis import flowlog
+from pyraspis.features import FEATURES
 
 
 def a_flow():
@@ -73,7 +73,7 @@ def test_the_file_being_written_is_never_deleted(tmp_path):
 def test_a_deletion_is_logged_and_listed(tmp_path, caplog):
     for i in range(3):
         old_file(tmp_path, "flows-20261112-13000%d.csv" % i, 3000)
-    with caplog.at_level(logging.WARNING, logger="hyeongi"):
+    with caplog.at_level(logging.WARNING, logger="pyraspis"):
         log = flowlog.FlowLogger(str(tmp_path), rows_per_file=10, keep=1)   # 4000 bytes
         log.write(a_flow())
         log.close()
@@ -101,7 +101,7 @@ def test_a_full_disk_stops_the_writing_and_deletes_nothing(tmp_path, monkeypatch
                         lambda path: types.SimpleNamespace(free=free["mb"] * flowlog.MB))
     now = {"t": 1000.0}
     monkeypatch.setattr(flowlog.time, "monotonic", lambda: now["t"])
-    with caplog.at_level(logging.WARNING, logger="hyeongi"):
+    with caplog.at_level(logging.WARNING, logger="pyraspis"):
         log = flowlog.FlowLogger(str(tmp_path), rows_per_file=1, keep=0, min_free_mb=2048)
         log.write(a_flow())
         log.write(a_flow())

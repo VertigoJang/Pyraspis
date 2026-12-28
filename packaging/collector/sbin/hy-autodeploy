@@ -1,6 +1,6 @@
 set -u
-LIVE=${HY_LIVE:-/home/hyeongi-debian/projects/hyeongi}
-CI=${HY_CI:-/home/hyeongi-debian/hy-ci/hyeongi}
+LIVE=${HY_LIVE:-/home/hyeongi-debian/projects/pyraspis}
+CI=${HY_CI:-/home/hyeongi-debian/hy-ci/pyraspis}
 RUNAS=${HY_USER-hyeongi-debian}
 STATE=${HY_STATE:-/var/lib/hy-autodeploy}
 LOG=${HY_LOG:-/var/log/hy-autodeploy.log}
@@ -10,11 +10,11 @@ UHOME=$([ -n "$RUNAS" ] && getent passwd "$RUNAS" | cut -d: -f6)
 as() { if [ -n "$RUNAS" ]; then runuser -u "$RUNAS" -- env HOME="$UHOME" USER="$RUNAS" LOGNAME="$RUNAS" "$@"; else "$@"; fi; }
 say() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 once() { key=$1; shift; [ "$(cat "$STATE/said" 2>/dev/null)" = "$key" ] && return; echo "$key" > "$STATE/said"; say "$@"; }
-ver() { as git -C "$LIVE" show "$1:hyeongi/__init__.py" 2>/dev/null | sed -n 's/^__version__ *= *"\(.*\)"/\1/p'; }
+ver() { as git -C "$LIVE" show "$1:pyraspis/__init__.py" 2>/dev/null | sed -n 's/^__version__ *= *"\(.*\)"/\1/p'; }
 mkdir -p "$STATE"
 exec 9> "$STATE/lock"; flock -n 9 || exit 0
 [ -e "$HOLD" ] && { once hold "held: $HOLD exists, nothing is fetched"; exit 0; }
-hyeongi practice status --exit-code > /dev/null 2>&1; p=$?
+pyraspis practice status --exit-code > /dev/null 2>&1; p=$?
 [ $p -ne 0 ] && { once "practice$p" "practice mode is on or cannot be told (exit $p): waiting"; exit 0; }
 as git -C "$LIVE" fetch -q origin main 2>/dev/null || { once nofetch "fetch failed (no network?)"; exit 0; }
 cur=$(as git -C "$LIVE" rev-parse HEAD); new=$(as git -C "$LIVE" rev-parse origin/main)
@@ -32,8 +32,8 @@ if [ $rc -ne 0 ]; then
   say "TESTS FAILED for $want ($short): $last -> not deployed, $old keeps running (details: $STATE/last-failure.txt)"; exit 0
 fi
 as git -C "$LIVE" merge -q --ff-only "$new" || { say "cannot fast-forward $LIVE to $short"; exit 1; }
-systemctl restart hyeongid; sleep "$WAIT"
-if [ "$(systemctl is-active hyeongid)" = active ]; then say "deployed $old -> $want ($short), tests: $last"; rm -f "$STATE/said"; exit 0; fi
-as git -C "$LIVE" reset -q --hard "$cur"; systemctl restart hyeongid; sleep "$WAIT"
+systemctl restart pyraspisd; sleep "$WAIT"
+if [ "$(systemctl is-active pyraspisd)" = active ]; then say "deployed $old -> $want ($short), tests: $last"; rm -f "$STATE/said"; exit 0; fi
+as git -C "$LIVE" reset -q --hard "$cur"; systemctl restart pyraspisd; sleep "$WAIT"
 echo "$new" > "$STATE/failed"
-say "ROLLED BACK: hyeongid did not stay up on $want ($short); back on $old, hyeongid is now $(systemctl is-active hyeongid)"
+say "ROLLED BACK: pyraspisd did not stay up on $want ($short); back on $old, pyraspisd is now $(systemctl is-active pyraspisd)"

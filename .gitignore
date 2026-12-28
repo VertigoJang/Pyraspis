@@ -14,7 +14,7 @@ flows.csv
 *.pcapng
 *.csv
 !docs/**/*.csv
-hyeongi-data/
+pyraspis-data/
 *.pp
 *.te
 *.bak

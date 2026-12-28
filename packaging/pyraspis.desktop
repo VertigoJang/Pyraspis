@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Pyraspis
+GenericName=AI Firewall
+Comment=AI firewall status, alerts, blocklist and LLM review
+# Paths below are filled in by install-desktop.sh at install time.
+Exec=__PYRASPIS_DIR__/bin/pyraspis gui
+Icon=__PYRASPIS_ICON__
+Terminal=false
+Categories=Security;Network;System;
+Keywords=pyraspis;firewall;xdp;ebpf;nftables;ids;snort;ml;ai;security;
+StartupNotify=true
+StartupWMClass=Pyraspis

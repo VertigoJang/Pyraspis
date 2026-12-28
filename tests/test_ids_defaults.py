@@ -1,6 +1,6 @@
 """Default ids.ignore_rules: rules seen blocking ordinary traffic on the test machines."""
-from hyeongi import config
-from hyeongi.alerts import Ignore, parse_alert
+from pyraspis import config
+from pyraspis.alerts import Ignore, parse_alert
 
 STUN = ('{"timestamp":"2026-12-10T16:02:00.000000+0900","event_type":"alert",'
         '"src_ip":"205.147.105.30","src_port":3478,"dest_ip":"192.168.35.33","dest_port":41641,'

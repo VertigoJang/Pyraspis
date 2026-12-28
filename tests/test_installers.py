@@ -24,23 +24,23 @@ def run(snippet, state):
 
 
 def test_enable_and_restart_outside_practice_mode(tmp_path):
-    out = run("enable_and_restart hyeongi-ids", tmp_path / "practice.json")
-    assert out == ["systemctl restart hyeongi-ids"]         # enable prints nothing: its output is dropped
+    out = run("enable_and_restart pyraspis-ids", tmp_path / "practice.json")
+    assert out == ["systemctl restart pyraspis-ids"]         # enable prints nothing: its output is dropped
 
 
 def test_enable_and_restart_does_neither_in_practice_mode(tmp_path):
     state = tmp_path / "practice.json"
     state.write_text("{}")
-    out = run("enable_and_restart hyeongi-ids", state)
+    out = run("enable_and_restart pyraspis-ids", state)
     assert not [line for line in out if line.startswith("systemctl")]
-    assert "practice mode is on: hyeongi-ids is installed, but not enabled or started." in out[0]
+    assert "practice mode is on: pyraspis-ids is installed, but not enabled or started." in out[0]
 
 
 def test_restart_unit_does_nothing_in_practice_mode(tmp_path):
     state = tmp_path / "practice.json"
-    assert run("restart_unit hyeongid", state) == ["systemctl restart hyeongid"]
+    assert run("restart_unit pyraspisd", state) == ["systemctl restart pyraspisd"]
     state.write_text("{}")
-    assert run("restart_unit hyeongid", state) == []
+    assert run("restart_unit pyraspisd", state) == []
 
 
 def test_no_installer_enables_or_restarts_a_unit_by_itself():
@@ -48,4 +48,4 @@ def test_no_installer_enables_or_restarts_a_unit_by_itself():
     for name in scripts:
         with open(os.path.join(ROOT, "packaging", name), encoding="utf-8") as fh:
             text = fh.read()
-        assert not re.search(r"^\s*systemctl (enable|restart) hyeongi", text, re.M), name
+        assert not re.search(r"^\s*systemctl (enable|restart) pyraspis", text, re.M), name

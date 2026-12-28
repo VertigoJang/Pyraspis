@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # install-capture.sh — register the boot-time benign-traffic capture service.
 #
-# Captures headers only (no payload) in 25 MB files in /var/lib/hyeongi, for
+# Captures headers only (no payload) in 25 MB files in /var/lib/pyraspis, for
 # make_dataset to label later. Each start (boot) gets its own file names, so
 # earlier captures are kept; the oldest files are removed to stay near 4 GB
-# (HYEONGI_CAPTURE_GB=8 sudo -E bash ... for more). One run may fill half of
+# (PYRASPIS_CAPTURE_GB=8 sudo -E bash ... for more). One run may fill half of
 # that, the runs before it the other half.
 #
 #   sudo bash packaging/install-capture.sh [iface]
@@ -21,16 +21,16 @@ fi
 
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 . "$HERE/lib/common.sh"
-UNIT=/etc/systemd/system/hyeongi-capture.service
-DATA=/var/lib/hyeongi
+UNIT=/etc/systemd/system/pyraspis-capture.service
+DATA=/var/lib/pyraspis
 
 if [[ "${1:-}" == "--uninstall" ]]; then
-  systemctl disable --now hyeongi-capture 2>/dev/null || true
+  systemctl disable --now pyraspis-capture 2>/dev/null || true
   rm -f "$UNIT"
   systemctl daemon-reload
   command -v semanage >/dev/null 2>&1 && semanage fcontext -d "$DATA(/.*)?" 2>/dev/null || true
   [[ -d "$DATA" ]] && command -v restorecon >/dev/null 2>&1 && restorecon -R "$DATA" || true
-  echo "hyeongi-capture removed. Captured files are left in $DATA."
+  echo "pyraspis-capture removed. Captured files are left in $DATA."
   exit 0
 fi
 
@@ -52,7 +52,7 @@ ip link show "$IFACE" >/dev/null 2>&1 || { echo "interface '$IFACE' not found (s
 if id tcpdump >/dev/null 2>&1; then
   CAPUSER=tcpdump
 else
-  CAPUSER=hyeongi-cap
+  CAPUSER=pyraspis-cap
   id "$CAPUSER" >/dev/null 2>&1 || useradd --system --no-create-home --shell "$(nologin_shell)" "$CAPUSER"
 fi
 
@@ -77,12 +77,12 @@ fi
 mkdir -p "$DATA"
 apparmor_allow_tcpdump "$DATA"
 
-MAXFILES=$(( ${HYEONGI_CAPTURE_GB:-4} * 40 ))     # 25 MB files; default 4 GB in total
+MAXFILES=$(( ${PYRASPIS_CAPTURE_GB:-4} * 40 ))     # 25 MB files; default 4 GB in total
 RING=$(( MAXFILES / 2 ))                          # this run's ring: half of the cap
 KEEPOLD=$(( RING + 1 ))                           # earlier runs: the other half (tail -n +N)
 sed -e "s|__TCPDUMP__|$TCPDUMP|g" -e "s|__IFACE__|$IFACE|g" -e "s|__CAPUSER__|$CAPUSER|g" \
     -e "s|__MAXFILES__|$MAXFILES|g" -e "s|__RING__|$RING|g" -e "s|__KEEPOLD__|$KEEPOLD|g" \
-    "$HERE/hyeongi-capture.service" > "$UNIT"
+    "$HERE/pyraspis-capture.service" > "$UNIT"
 if [[ -n "$RESTORECON" ]]; then
   sed -i "s|__RESTORECON__|$RESTORECON|" "$UNIT"
 else
@@ -91,20 +91,20 @@ fi
 chmod 0644 "$UNIT"
 
 systemctl daemon-reload
-enable_and_restart hyeongi-capture
+enable_and_restart pyraspis-capture
 
 sleep 3
 echo
-if systemctl is-active --quiet hyeongi-capture; then
-  echo "RUNNING: hyeongi-capture"
+if systemctl is-active --quiet pyraspis-capture; then
+  echo "RUNNING: pyraspis-capture"
 elif [[ -e "$DATA/collection.paused" ]]; then
-  echo "NOT started: training-data collection is paused (sudo hyeongi resume)"
+  echo "NOT started: training-data collection is paused (sudo pyraspis resume)"
 else
-  echo "NOT running — see:  sudo journalctl -eu hyeongi-capture --no-pager | tail"
+  echo "NOT running — see:  sudo journalctl -eu pyraspis-capture --no-pager | tail"
 fi
 echo "  interface : $IFACE   (headers only, snaplen 128B — no payload saved; runs as $CAPUSER)"
 echo "  files     : $DATA/benign-<start time>.pcapNN  (25 MB each, up to $((MAXFILES / 40)) GB in all, half of it for one run; oldest removed)"
 echo
-echo "check it:   systemctl status hyeongi-capture"
-echo "pause it:   sudo hyeongi pause      # before attack practice! stays off across reboots"
-echo "resume:     sudo hyeongi resume"
+echo "check it:   systemctl status pyraspis-capture"
+echo "pause it:   sudo pyraspis pause      # before attack practice! stays off across reboots"
+echo "resume:     sudo pyraspis resume"

@@ -1,4 +1,4 @@
-"""`hyeongi practice status --exit-code`: a script that must not run during a
+"""`pyraspis practice status --exit-code`: a script that must not run during a
 practice (a job on the collecting host, a traffic generator) asks with the exit
 code. 0 = not in practice mode, 3 = practice mode, 2 = it cannot be told; the
 caller treats anything but 0 as "do not run". Without the option the exit code
@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from hyeongi import practice
+from pyraspis import practice
 
 
 @pytest.fixture

@@ -73,32 +73,47 @@ sudo bash packaging/use-suricata.sh
   480MB 썼습니다.
 
 `use-suricata.sh`는 설정 파일의 경보 파일 경로를 Suricata의 `eve.json`으로 바꾸고, Pyraspis가
-관리하던 Snort(`hyeongi-ids`)가 있으면 멈춥니다. 차단 목록에는 한 가지 탐지기만 연결하는
-것이 좋습니다. 기존 설정 파일은 `hyeongi.yaml.bak`으로 남습니다.
+관리하던 Snort(`pyraspis-ids`)가 있으면 멈춥니다. 차단 목록에는 한 가지 탐지기만 연결하는
+것이 좋습니다. 기존 설정 파일은 `pyraspis.yaml.bak`으로 남습니다.
 
 Suricata 규칙은 `suricata-update`로 내려받을 수 있습니다. Pyraspis의 기본 규칙
-(`packaging/suricata/hyeongi.rules`)을 함께 쓰려면 Suricata 설정의 `rule-files`에 추가합니다.
+(`packaging/suricata/pyraspis.rules`)을 함께 쓰려면 Suricata 설정의 `rule-files`에 추가합니다.
 Arch의 AUR 패키지는 기본 설정이 `/var/lib/suricata/rules/local.rules`를 함께 읽으므로, 그
 이름으로 복사해 두면 됩니다.
 
 ## 보안 모듈
 
 - SELinux(RHEL 계열): tcpdump는 SELinux에서 `netutils_t` 영역으로 실행되어 일반
-  `/var/lib` 파일에 쓰지 못합니다. `install-capture.sh`는 `/var/lib/hyeongi` 디렉터리에만
+  `/var/lib` 파일에 쓰지 못합니다. `install-capture.sh`는 `/var/lib/pyraspis` 디렉터리에만
   tcpdump가 원래 쓸 수 있는 라벨(`netutils_tmp_t`)을 붙입니다. 권한을 새로 늘리지는 않습니다.
 - AppArmor(Ubuntu, openSUSE): tcpdump 프로필이 있으면 `install-capture.sh`가 프로필의
-  로컬 설정 파일(`/etc/apparmor.d/local/usr.bin.tcpdump` 등)에 `/var/lib/hyeongi` 쓰기
+  로컬 설정 파일(`/etc/apparmor.d/local/usr.bin.tcpdump` 등)에 `/var/lib/pyraspis` 쓰기
   규칙만 추가하고 프로필을 다시 읽어 들입니다.
 
 ## 캡처 사용자
 
 tcpdump는 root로 시작해 인터페이스를 연 뒤 일반 사용자로 권한을 내립니다. 배포판에
-`tcpdump` 사용자가 있으면 그 사용자를, 없으면 `hyeongi-cap` 시스템 사용자를 만들어
+`tcpdump` 사용자가 있으면 그 사용자를, 없으면 `pyraspis-cap` 시스템 사용자를 만들어
 사용합니다.
+
+## 3.0.0rc80 이전 설치에서 옮기기
+
+3.0.0rc80까지는 명령어와 서비스, 경로의 이름이 hyeongi였습니다. 새 저장소를 받은 폴더에서 한 번
+실행합니다.
+
+```bash
+sudo bash packaging/migrate-from-hyeongi.sh        # 캡처 용량을 정했었다면 --capture-gb N
+bash packaging/install-desktop.sh                  # 앱 메뉴 항목 (사용자별)
+```
+
+옛 서비스와 명령, nft 테이블과 XDP 고정 경로를 지우고, `/etc/hyeongi`, `/var/lib/hyeongi`,
+`/var/log/hyeongi`를 새 이름으로 옮긴 뒤(설정 파일은 `pyraspis.yaml`, 고치기 전 사본은
+`pyraspis.yaml.before-rename`), 설치돼 있던 서비스를 새 이름으로 다시 설치합니다. 모은 자료와
+모델은 그대로입니다. 실습 모드 중이거나 새 폴더가 이미 있으면 아무것도 하지 않습니다.
 
 ## 방화벽 관리 도구와의 관계
 
-Pyraspis는 별도의 nftables 테이블 두 개(IPv4용 `ip hyeongi`, IPv6용 `ip6 hyeongi`)만 사용합니다. firewalld(RHEL, Fedora,
+Pyraspis는 별도의 nftables 테이블 두 개(IPv4용 `ip pyraspis`, IPv6용 `ip6 pyraspis`)만 사용합니다. firewalld(RHEL, Fedora,
 openSUSE)나 ufw(Ubuntu)의 규칙은 수정하지 않습니다. nftables에서는 한 테이블의 drop이
 다른 테이블의 accept보다 우선하므로, 차단 목록의 IP는 다른 도구의 설정과 관계없이
-차단됩니다. 설치 후 `sudo nft list tables`로 `ip hyeongi`와 `ip6 hyeongi` 테이블이 있는지 확인할 수 있습니다.
+차단됩니다. 설치 후 `sudo nft list tables`로 `ip pyraspis`와 `ip6 pyraspis` 테이블이 있는지 확인할 수 있습니다.

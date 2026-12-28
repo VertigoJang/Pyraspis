@@ -2,7 +2,7 @@
 run's ring and the earlier runs share the size cap (rc77)."""
 import os
 
-from hyeongi import config, headers
+from pyraspis import config, headers
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NOW = 1_800_000_000
@@ -35,7 +35,7 @@ def test_nothing_is_removed_unless_the_config_says_so():
 
 
 def test_the_ring_and_the_earlier_runs_share_the_cap():
-    unit = open(os.path.join(ROOT, "packaging", "hyeongi-capture.service"), encoding="utf-8").read()
+    unit = open(os.path.join(ROOT, "packaging", "pyraspis-capture.service"), encoding="utf-8").read()
     assert "-C 25 -W __RING__ " in unit and "tail -n +__KEEPOLD__ " in unit and "-W 40" not in unit
     sh = open(os.path.join(ROOT, "packaging", "install-capture.sh"), encoding="utf-8").read()
     assert "RING=$(( MAXFILES / 2 ))" in sh and "KEEPOLD=$(( RING + 1 ))" in sh

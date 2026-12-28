@@ -1,6 +1,6 @@
 # ml — dataset preparation and training
 
-The ML detector uses nfstream statistical flow features (see `hyeongi/features.py`,
+The ML detector uses nfstream statistical flow features (see `pyraspis/features.py`,
 57 features). Training and live inference use the **same** feature extraction,
 so there is no feature-space mismatch.
 
@@ -27,7 +27,7 @@ it can pick the attacker. Name this host for lab captures:
 
 A PCAP is cut into records the way the live detector cuts them (`ml.idle` 15 s,
 `ml.active` 120 s; rc63), so a recording and a flow log describe the same kind
-of record. If the host's `hyeongi.yaml` changes the two, pass `--idle` and
+of record. If the host's `pyraspis.yaml` changes the two, pass `--idle` and
 `--active`.
 
 A recording of a port scan is one flow per probe: a single SYN scan of all ports
@@ -56,8 +56,8 @@ what the data is meant to show. List the stretches in a file, one per line
 ```
 
 ```bash
-python3 -m ml.make_dataset --flows "/var/lib/hyeongi/flows/*.csv" --label 0 --dir in --part start \
-    --exclude-windows ~/hyeongi-data/exclude-windows.txt --out benign-in.csv
+python3 -m ml.make_dataset --flows "/var/lib/pyraspis/flows/*.csv" --label 0 --dir in --part start \
+    --exclude-windows ~/pyraspis-data/exclude-windows.txt --out benign-in.csv
 ```
 
 A row is left out when it overlaps a window at all. The rows left out are
@@ -74,13 +74,13 @@ python3 -m ml.make_dataset --pcap monday.pcap --pcap wednesday.pcap \
 ```
 
 **Split by network.** Flow logs since 3.0.0rc34 carry a `net` column (the name
-given with `sudo hyeongi name-here home`, else a salted `gw-xxxxxxxx`, else
+given with `sudo pyraspis name-here home`, else a salted `gw-xxxxxxxx`, else
 `unknown`). Keep or drop networks, and tag rows that have none (PCAPs, older
 logs) with `--set-net`:
 
 ```bash
-python3 -m ml.make_dataset --flows "/var/lib/hyeongi/flows/*.csv" --label 0 --net home --out home.csv
-python3 -m ml.make_dataset --flows "/var/lib/hyeongi/flows/*.csv" --label 0 --exclude-net home --out other.csv
+python3 -m ml.make_dataset --flows "/var/lib/pyraspis/flows/*.csv" --label 0 --net home --out home.csv
+python3 -m ml.make_dataset --flows "/var/lib/pyraspis/flows/*.csv" --label 0 --exclude-net home --out other.csv
 python3 -m ml.eval --model model.joblib --data other.csv --data attack.csv --by-net
 ```
 
@@ -98,8 +98,8 @@ dataset built from them says who really started each connection. `--no-replay`
 keeps what the logs say.
 
 ```bash
-python3 -m ml.make_dataset --flows "/var/lib/hyeongi/flows/flows-202611[01]*.csv" --label 0 --dir in --out benign-train.csv
-python3 -m ml.make_dataset --flows "/var/lib/hyeongi/flows/flows-2026112*.csv"   --label 0 --out benign-eval.csv
+python3 -m ml.make_dataset --flows "/var/lib/pyraspis/flows/flows-202611[01]*.csv" --label 0 --dir in --out benign-train.csv
+python3 -m ml.make_dataset --flows "/var/lib/pyraspis/flows/flows-2026112*.csv"   --label 0 --out benign-eval.csv
 python3 -m ml.eval --model model.joblib --data benign-eval.csv --by-dir
 ```
 
@@ -148,8 +148,8 @@ hold out whole captures or a later period, and look at them one by one with
 ## 3. Detect live (feeds the shared blocklist)
 
 ```bash
-sudo python3 -m hyeongi.ml_detector -i eth0 --model model.joblib --dry-run
-sudo python3 -m hyeongi.ml_detector -i eth0 --model model.joblib --backend nft --threshold 0.9
+sudo python3 -m pyraspis.ml_detector -i eth0 --model model.joblib --dry-run
+sudo python3 -m pyraspis.ml_detector -i eth0 --model model.joblib --backend nft --threshold 0.9
 ```
 
 Requirements: `pip install nfstream scikit-learn joblib` (nfstream needs

@@ -1,11 +1,11 @@
 [Unit]
-Description=Pyraspis: count what yesterday's flow log holds (hyeongi quality)
+Description=Pyraspis: count what yesterday's flow log holds (pyraspis quality)
 
 [Service]
 Type=oneshot
-WorkingDirectory=/home/hyeongi-debian/projects/hyeongi
+WorkingDirectory=/home/hyeongi-debian/projects/pyraspis
 Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
-ExecStart=/usr/bin/python3 -m hyeongi.quality --write --yesterday
+ExecStart=/usr/bin/python3 -m pyraspis.quality --write --yesterday
 Nice=19
 IOSchedulingClass=idle
 CPUQuota=50%

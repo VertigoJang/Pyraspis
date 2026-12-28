@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lab-netns.sh — an isolated attacker for testing HYEONGI on this host, without a VM.
+# lab-netns.sh — an isolated attacker for testing Pyraspis on this host, without a VM.
 #
 #   sudo bash packaging/lab-netns.sh up       # create netns "hyatk" + veth pair
 #   sudo bash packaging/lab-netns.sh status
@@ -12,8 +12,8 @@
 #   hy-host 10.199.0.1/24  <=veth=>  hy-atk 10.199.0.2/24
 #           fd99:199::1/64            fd99:199::2/64   (IPv6, if enabled on this host)
 #
-# fd99:199::/64 is unique-local (the IPv6 counterpart of RFC1918): HYEONGI blocks it
-# only with block_private, which `hyeongi demo on hy-host` turns on.
+# fd99:199::/64 is unique-local (the IPv6 counterpart of RFC1918): Pyraspis blocks it
+# only with block_private, which `pyraspis demo on hy-host` turns on.
 #
 # Victim response mode (for ML training across environments) only affects traffic
 # arriving on hy-host, in an isolated table "inet hylab" (IPv4 and IPv6, priority -140):
@@ -26,7 +26,7 @@
 # Run the attacker side with:   sudo ip netns exec hyatk <command>
 #   e.g. sudo ip netns exec hyatk nmap -sS -p 1-1000 10.199.0.1
 #        sudo ip netns exec hyatk nmap -6 -sS -p 1-1000 fd99:199::1
-# Point HYEONGI at the host side: sudo hyeongi demo on hy-host [--model FILE]
+# Point Pyraspis at the host side: sudo pyraspis demo on hy-host [--model FILE]
 #
 # veth supports native XDP, so `xdp.mode: native` can be compared with generic
 # on the same link (see benchmark/).
@@ -68,7 +68,7 @@ case "${1:-}" in
     if [[ $V6 == 1 ]]; then echo "    IPv6   : attacker $AIP6 -> host $HIP6"
     else echo "    IPv6   : not available on this host (IPv4 lab only)"; fi
     echo "    attack : sudo ip netns exec $NS nmap -sS -p 1-1000 $HIP"
-    echo "    watch  : sudo hyeongi demo on $H [--model FILE]"
+    echo "    watch  : sudo pyraspis demo on $H [--model FILE]"
     ;;
   mode)
     ip netns list | grep -qw "$NS" || { echo "[x] bring the lab up first: $0 up" >&2; exit 1; }

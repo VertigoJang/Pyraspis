@@ -8,8 +8,8 @@ import time
 
 import pytest
 
-import hyeongi.collect
-from hyeongi import config, practice, practicerec
+import pyraspis.collect
+from pyraspis import config, practice, practicerec
 
 HEAD = "ts_ms,src_ip,src_port,dst_ip,dst_port\n"
 
@@ -18,7 +18,7 @@ HEAD = "ts_ms,src_ip,src_port,dst_ip,dst_port\n"
 def lab(monkeypatch, tmp_path):
     flows = tmp_path / "flows"
     flows.mkdir()
-    conf = tmp_path / "hyeongi.yaml"
+    conf = tmp_path / "pyraspis.yaml"
     conf.write_text("backend: nft\ncapture:\n  dir: %s\n" % flows)
     log = flows / "flows-20261123-142239.csv"
     log.write_text(HEAD + "1,192.168.35.166,40000,172.28.128.103,22\n"
@@ -36,13 +36,13 @@ def lab(monkeypatch, tmp_path):
     monkeypatch.setattr(practice, "STATE", str(state))
     monkeypatch.setattr(practice, "LOG", str(tmp_path / "practice.log"))
     monkeypatch.setattr(practice, "_systemctl", lambda action, *units: calls.append((action,) + units))
-    up = {"hyeongid": "inactive"}                               # stopped during the practice
+    up = {"pyraspisd": "inactive"}                               # stopped during the practice
     monkeypatch.setattr(practice, "_active", lambda unit: up.get(unit, "active"))
     monkeypatch.setattr(practice, "_enabled", lambda unit: "enabled")
     monkeypatch.setattr(practice, "collect", lambda argv: calls.append(("collect",) + tuple(argv)))
     monkeypatch.setattr(practice.time, "sleep", lambda seconds: None)
     monkeypatch.setattr(practice, "pause_reason", lambda: "practice: HW6")
-    monkeypatch.setattr(hyeongi.collect, "paused", lambda: False)
+    monkeypatch.setattr(pyraspis.collect, "paused", lambda: False)
     monkeypatch.setattr(practicerec, "running", lambda: False)
     return {"log": log, "state": state, "up": up}
 
@@ -51,7 +51,7 @@ def test_a_scrub_during_the_practice_is_not_traffic(lab, capsys):
     assert practice.scrub("172.28.128.103") == 0
     assert "172.28.128.103" not in lab["log"].read_text()
     assert lab["log"].name in json.loads(lab["state"].read_text())["scrubbed"]
-    lab["up"]["hyeongid"] = "active"                           # practice end starts it again
+    lab["up"]["pyraspisd"] = "active"                           # practice end starts it again
     assert practice.end() == 0
     out = capsys.readouterr().out
     assert "[OK] flow log from before the practice unchanged" in out

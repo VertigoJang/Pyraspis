@@ -1,9 +1,9 @@
-"""`hyeongi score`: which rules pointed at attackers and which at this host's own traffic."""
+"""`pyraspis score`: which rules pointed at attackers and which at this host's own traffic."""
 import csv, datetime, json, os
 
-from hyeongi import score
-from hyeongi.alerts import Ignore
-from hyeongi.flowlog import META
+from pyraspis import score
+from pyraspis.alerts import Ignore
+from pyraspis.flowlog import META
 
 DAY = datetime.date(2026, 12, 19)
 T0 = datetime.datetime(2026, 12, 19).timestamp()

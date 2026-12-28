@@ -1,6 +1,6 @@
 """Alerts raised during practice mode stay out of the LLM review.
 
-Practice mode stops HYEONGI but not an IDS that is not HYEONGI's (Suricata):
+Practice mode stops Pyraspis but not an IDS that is not Pyraspis's (Suricata):
 what it says about a practice attack is evidence for judging the recording.
 The review reads the alerts of the last hour, so one that runs after
 `practice end` would call the practice an attack on this host. It leaves the
@@ -10,7 +10,7 @@ import json
 
 import pytest
 
-from hyeongi import practice, triage
+from pyraspis import practice, triage
 
 NOW = datetime.datetime.now().replace(microsecond=0)
 

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Pyraspis (terminal)
+GenericName=AI Firewall
+Comment=Pyraspis banner and command menu in a terminal
+# Opens a terminal, prints the Pyraspis banner + menu, then drops you into an
+# interactive shell inside the project (Kali-tool style).
+Exec=bash -c "cd __PYRASPIS_DIR__ && bin/pyraspis; exec bash"
+Icon=__PYRASPIS_ICON__
+Terminal=true
+Categories=Security;Network;System;
+StartupNotify=false

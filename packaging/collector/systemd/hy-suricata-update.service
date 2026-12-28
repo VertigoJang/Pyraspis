@@ -1,5 +1,5 @@
 [Unit]
-Description=HYEONGI: fetch new Suricata rules, test them, tell Suricata to reload
+Description=Pyraspis: fetch new Suricata rules, test them, tell Suricata to reload
 After=network-online.target
 
 [Service]

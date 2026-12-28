@@ -1,4 +1,4 @@
-"""HYEONGI benign traffic target: the files of /srv/hy-gen over TLS (port 8443).
+"""Pyraspis benign traffic target: the files of /srv/hy-gen over TLS (port 8443).
 The TLS handshake runs in the connection's own thread, so a slow client holds
 up nobody. Certificate and key come from systemd credentials (cert, key)."""
 import functools, http.server, os, ssl

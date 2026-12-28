@@ -11,8 +11,8 @@ import json
 
 import pytest
 
-from hyeongi import alerts, config, snort_bridge
-from hyeongi.alerts import Ignore, parse_alert
+from pyraspis import alerts, config, snort_bridge
+from pyraspis.alerts import Ignore, parse_alert
 
 
 def eve(sid, sig, src="203.0.113.9", gid=1, when="2026-12-16T01:35:00.000000+0900"):
@@ -34,7 +34,7 @@ SEEN_INFO = [(2014819, "ET INFO Packed Executable Download"),
              (2016149, "ET INFO Session Traversal Utilities for NAT (STUN Binding Request)")]
 ATTACKS = [(2001219, "ET SCAN Potential SSH Scan"),
            (2019102, "ET DOS Possible SSDP Amplification Scan in Progress"),
-           (1100001, "HYEONGI inbound telnet attempt"),
+           (1100001, "Pyraspis inbound telnet attempt"),
            (2008581, "ET P2P BitTorrent DHT ping request")]
 
 
@@ -116,7 +116,7 @@ def test_the_bridge_blocks_only_on_the_attack_signature(tmp_path):
 
 
 def test_the_review_is_told_the_same(tmp_path, capsys):
-    from hyeongi import triage
+    from pyraspis import triage
     p = tmp_path / "eve.json"
     import datetime
     now = datetime.datetime.now().astimezone().strftime("%Y-%m-%dT%H:%M:%S.000000%z")

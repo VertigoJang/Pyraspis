@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the terminal banner to assets/hyeongi-banner.png for the README.
+"""Render the terminal banner to assets/pyraspis-banner.png for the README.
 
 Text-based ASCII art breaks on GitHub: characters such as ╲ ╱ ╳ ● have
 different widths in different fonts, and font glyphs leave seams between rows.
@@ -84,7 +84,7 @@ def main():
     d.text((PAD, PAD + art + GAP - top), TAGLINE, font=font, fill=RED)
 
     img = img.resize((width // S, height // S), Image.LANCZOS)
-    out = os.path.join(HERE, "hyeongi-banner.png")
+    out = os.path.join(HERE, "pyraspis-banner.png")
     img.save(out, optimize=True)
     print(f"wrote {out} ({img.width}x{img.height})")
 

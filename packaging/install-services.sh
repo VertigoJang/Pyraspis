@@ -1,21 +1,20 @@
 #!/usr/bin/env bash
-# install-services.sh — install hyeongid (the HYEONGI daemon) and the config.
+# install-services.sh — install pyraspisd (the Pyraspis daemon) and the config.
 #
 #   sudo bash packaging/install-services.sh [--iface IFACE] [--alert-file PATH]
 #   sudo bash packaging/install-services.sh --uninstall
 #
 # Installs:
-#   /etc/hyeongi/hyeongi.yaml   (only if absent — never overwrites yours)
-#   hyeongid.service              IDS bridge + ML detector + block expiry +
+#   /etc/pyraspis/pyraspis.yaml   (only if absent — never overwrites yours)
+#   pyraspisd.service              IDS bridge + ML detector + block expiry +
 #                                   hourly read-only LLM triage, one process
-#   /usr/local/bin/hyeongi        launcher  -> <repo>/bin/hyeongi
-#   /usr/local/bin/pyraspis      the same launcher under the project's name
-#   /usr/local/bin/hyeongid       daemon    -> <repo>/bin/hyeongid
+#   /usr/local/bin/pyraspis        launcher  -> <repo>/bin/pyraspis
+#   /usr/local/bin/pyraspisd       daemon    -> <repo>/bin/pyraspisd
 #
 # The packet capture (install-capture.sh), the Snort sensor (install-snort.sh)
 # and the XDP loader (install-xdp.sh) are separate units.
 #
-# Safety: the config ships with `enforce: false`, so hyeongid starts in
+# Safety: the config ships with `enforce: false`, so pyraspisd starts in
 # dry-run and blocks nothing until you change it.
 
 set -euo pipefail
@@ -24,20 +23,20 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 . "$HERE/lib/common.sh"
 ROOT="$(cd "$HERE/.." && pwd)"
-CONF_DIR=/etc/hyeongi
-CONF="$CONF_DIR/hyeongi.yaml"
-UNIT=/etc/systemd/system/hyeongid.service
+CONF_DIR=/etc/pyraspis
+CONF="$CONF_DIR/pyraspis.yaml"
+UNIT=/etc/systemd/system/pyraspisd.service
 BIN=/usr/local/bin
 
 if [[ "${1:-}" == "--uninstall" ]]; then
-  systemctl disable --now hyeongid 2>/dev/null || true
+  systemctl disable --now pyraspisd 2>/dev/null || true
   rm -f "$UNIT"
   systemctl daemon-reload
-  for l in hyeongi pyraspis hyeongid; do
+  for l in pyraspis pyraspisd; do
     [[ -L "$BIN/$l" ]] && rm -f "$BIN/$l"
   done
-  echo "hyeongid removed. Config kept at $CONF; the nft table is left as is"
-  echo "(remove it with: sudo $ROOT/bin/hyeongi teardown)."
+  echo "pyraspisd removed. Config kept at $CONF; the nft table is left as is"
+  echo "(remove it with: sudo $ROOT/bin/pyraspis teardown)."
   exit 0
 fi
 
@@ -62,7 +61,7 @@ mkdir -p "$CONF_DIR"
 if [[ -f "$CONF" ]]; then
   echo "[=] keeping existing $CONF"
 else
-  cp "$HERE/hyeongi.example.yaml" "$CONF"
+  cp "$HERE/pyraspis.example.yaml" "$CONF"
   [[ -n "$IFACE" ]] && sed -i "s|^  iface: .*|  iface: $IFACE|" "$CONF"   # ml.iface and xdp.iface
   [[ -n "$ALERT" ]] && sed -i "s|^  alert_file: .*|  alert_file: $ALERT|" "$CONF"
   chmod 0644 "$CONF"
@@ -70,29 +69,29 @@ else
 fi
 
 # --- commands on PATH ------------------------------------------------------------
-chmod +x "$ROOT/bin/hyeongi" "$ROOT/bin/pyraspis" "$ROOT/bin/hyeongid"
-for l in hyeongi pyraspis hyeongid; do
+chmod +x "$ROOT/bin/pyraspis" "$ROOT/bin/pyraspisd"
+for l in pyraspis pyraspisd; do
   ln -sfn "$ROOT/bin/$l" "$BIN/$l"
 done
-echo "[+] $BIN/hyeongi, $BIN/pyraspis, $BIN/hyeongid -> $ROOT/bin/"
+echo "[+] $BIN/pyraspis, $BIN/pyraspisd -> $ROOT/bin/"
 
 # --- daemon ------------------------------------------------------------------------
-sed "s|__ROOT__|$ROOT|g" "$HERE/hyeongid.service" > "$UNIT"
+sed "s|__ROOT__|$ROOT|g" "$HERE/pyraspisd.service" > "$UNIT"
 chmod 0644 "$UNIT"
 systemctl daemon-reload
-enable_and_restart hyeongid
+enable_and_restart pyraspisd
 
-MODEL="$(cd "$ROOT" && python3 -c "from hyeongi import config; print(config.load('$CONF')['ml']['model'])")"
+MODEL="$(cd "$ROOT" && python3 -c "from pyraspis import config; print(config.load('$CONF')['ml']['model'])")"
 sleep 2
 echo
-echo "hyeongid : $(systemctl is-active hyeongid 2>/dev/null || true)"
+echo "pyraspisd : $(systemctl is-active pyraspisd 2>/dev/null || true)"
 if [[ -f "$MODEL" ]]; then
   echo "ML model   : $MODEL (ML detection on)"
 else
   echo "ML model   : none at $MODEL yet — ML detection is off until you train one"
-  echo "             (then: sudo systemctl restart hyeongid)"
+  echo "             (then: sudo systemctl restart pyraspisd)"
 fi
 echo
-echo "config  : $CONF   (enforce: false = dry-run; edit, then: sudo systemctl restart hyeongid)"
-echo "logs    : hyeongi logs        (journalctl -fu hyeongid)"
-echo "report  : sudo hyeongi report"
+echo "config  : $CONF   (enforce: false = dry-run; edit, then: sudo systemctl restart pyraspisd)"
+echo "logs    : pyraspis logs        (journalctl -fu pyraspisd)"
+echo "report  : sudo pyraspis report"

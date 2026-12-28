@@ -1,5 +1,5 @@
 [Unit]
-Description=HYEONGI benign traffic target (static files on 8080)
+Description=Pyraspis benign traffic target (static files on 8080)
 After=network-online.target
 Wants=network-online.target
 

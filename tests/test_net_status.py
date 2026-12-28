@@ -1,8 +1,8 @@
-"""`hyeongi net` says what really happens on this network: it looks at
+"""`pyraspis net` says what really happens on this network: it looks at
 `enforce`, not only at the trusted list, and names the watched interface."""
 import pytest
 
-from hyeongi import config, ctl, netinfo
+from pyraspis import config, ctl, netinfo
 
 CONFIG = """enforce: %s
 backend: xdp
@@ -20,7 +20,7 @@ ELSEWHERE = ("172.16.0.1", "08:00:27:00:00:02", "wlan0")
 @pytest.fixture
 def net(monkeypatch, tmp_path, capsys):
     def run(enforce, trusted, probe):
-        path = tmp_path / "hyeongi.yaml"
+        path = tmp_path / "pyraspis.yaml"
         path.write_text(CONFIG % (enforce, trusted, tmp_path / "flows"))
         monkeypatch.setattr(config, "DEFAULT_PATH", str(path))
         monkeypatch.setattr(netinfo, "default_gateway_mac", lambda: probe)

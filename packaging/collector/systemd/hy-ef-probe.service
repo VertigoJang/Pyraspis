@@ -1,5 +1,5 @@
 [Unit]
-Description=HYEONGI mini PC: check that EF-marked traffic still gets out (logs only)
+Description=Pyraspis mini PC: check that EF-marked traffic still gets out (logs only)
 After=network-online.target
 
 [Service]

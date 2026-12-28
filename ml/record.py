@@ -8,7 +8,7 @@ when it is given a file the model was trained on.
 """
 import hashlib, json, os, platform, time
 
-import hyeongi
+import pyraspis
 
 
 def sha256(path):
@@ -63,7 +63,7 @@ def versions():
 
 
 def header(kind, args):
-    return {"kind": kind, "hyeongi": hyeongi.__version__, "when": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+    return {"kind": kind, "pyraspis": pyraspis.__version__, "when": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
             "versions": versions(), "args": dict(vars(args))}
 
 

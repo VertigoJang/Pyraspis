@@ -26,7 +26,7 @@ import os
 import numpy as np
 import pandas as pd
 import joblib
-from hyeongi.features import FEATURES
+from pyraspis.features import FEATURES
 from ml import record
 
 

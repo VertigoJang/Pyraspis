@@ -204,7 +204,7 @@ def a_ssh_idle(files):
 
 
 WORDS = ["ls", "cd", "cat", "grep", "tail", "less", "vim", "git", "status", "log", "sudo",
-         "systemctl", "journalctl", "-f", "-n", "50", "/var/log", "hyeongi", "config.yaml", "top"]
+         "systemctl", "journalctl", "-f", "-n", "50", "/var/log", "pyraspis", "config.yaml", "top"]
 
 
 def a_ssh_type(files):

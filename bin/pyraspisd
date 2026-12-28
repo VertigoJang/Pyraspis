@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# pyraspisd — the Pyraspis daemon (IDS bridge, ML detector, block expiry,
+# LLM triage in one process). Normally started by systemd (pyraspisd.service).
+#   pyraspisd [--config /etc/pyraspis/pyraspis.yaml]
+set -euo pipefail
+ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+cd "$ROOT"
+exec python3 -m pyraspis.daemon "$@"

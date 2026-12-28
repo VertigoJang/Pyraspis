@@ -1,0 +1,22 @@
+[Unit]
+# Pyraspis XDP enforcement: attaches the XDP program and pins its blocklist map
+# at /sys/fs/bpf/pyraspis. Detectors (backend: xdp) only update that map.
+# Interface/mode: `xdp:` in /etc/pyraspis/pyraspis.yaml.
+Description=Pyraspis XDP enforcement (eBPF blocklist on the NIC)
+After=network-online.target
+Wants=network-online.target
+Before=pyraspisd.service
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=__ROOT__
+ExecStart=/usr/bin/python3 -m pyraspis.xdp load
+ExecStop=/usr/bin/python3 -m pyraspis.xdp unload
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

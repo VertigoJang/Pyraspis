@@ -3,7 +3,7 @@ import datetime, json
 
 import pytest
 
-from hyeongi import triage
+from pyraspis import triage
 
 
 class Fake:
@@ -89,7 +89,7 @@ def test_a_failed_stop_is_said_and_does_not_hide_the_review(capsys):
 def test_commands_run_without_a_shell():
     rc, out = triage.run_hook("echo a && echo b")
     assert rc == 0 and out == "a && echo b"
-    rc, out = triage.run_hook("/nonexistent/hyeongi-no-such-command")
+    rc, out = triage.run_hook("/nonexistent/pyraspis-no-such-command")
     assert rc == 127
 
 

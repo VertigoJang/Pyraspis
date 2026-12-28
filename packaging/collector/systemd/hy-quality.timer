@@ -1,5 +1,5 @@
 [Unit]
-Description=Pyraspis: nightly hyeongi quality
+Description=Pyraspis: nightly pyraspis quality
 
 [Timer]
 OnCalendar=*-*-* 00:25:00

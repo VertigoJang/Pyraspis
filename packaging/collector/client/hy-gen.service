@@ -1,5 +1,5 @@
 [Unit]
-Description=HYEONGI benign traffic generator (laptop to mini PC)
+Description=Pyraspis benign traffic generator (laptop to mini PC)
 After=network-online.target
 
 [Service]

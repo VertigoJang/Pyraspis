@@ -17,7 +17,7 @@ def hint(family, package):
     script = ('. "%s/packaging/lib/common.sh"\n'
               'distro_family() { echo %s; }\n'
               'distro_id() { echo %s; }\n'
-              'need_cmd hyeongi-no-such-command %s\n' % (ROOT, family, family, package))
+              'need_cmd pyraspis-no-such-command %s\n' % (ROOT, family, family, package))
     done = subprocess.run([BASH, "-c", script], capture_output=True, text=True)
     assert done.returncode == 1
     return done.stderr
@@ -53,4 +53,4 @@ def test_snort_unit_still_enabled_should_be_running():
 
 
 def test_snort_unit_disabled_but_its_alert_file_configured_is_a_failure():
-    assert not off_on_purpose("disabled", "/var/log/hyeongi/snort/alert_json.txt")
+    assert not off_on_purpose("disabled", "/var/log/pyraspis/snort/alert_json.txt")

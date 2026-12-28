@@ -4,7 +4,7 @@ import json
 import sys
 import types
 
-from hyeongi import ml_detector, snort_bridge
+from pyraspis import ml_detector, snort_bridge
 
 SRC = "203.0.113.5"
 

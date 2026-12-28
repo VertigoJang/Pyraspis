@@ -1,5 +1,5 @@
-"""`hyeongi practice record`: a practice is recorded as attack data only while
-practice mode is on, never on an interface HYEONGI watches, and with a note that
+"""`pyraspis practice record`: a practice is recorded as attack data only while
+practice mode is on, never on an interface Pyraspis watches, and with a note that
 says who attacked whom."""
 import json
 import os
@@ -7,7 +7,7 @@ import struct
 
 import pytest
 
-from hyeongi import config, practice, practicerec
+from pyraspis import config, practice, practicerec
 
 ON = {"start": "2026-12-02 10:00:00", "start_epoch": 1.0, "memo": "final exam practice"}
 
@@ -23,7 +23,7 @@ def pcap(path, packets):
 def rec(monkeypatch, tmp_path):
     """A data directory of its own, a config that watches wlan0, and a stand-in for tcpdump
     that writes a capture of 5 packets and stays "alive" until it is interrupted."""
-    conf = tmp_path / "hyeongi.yaml"
+    conf = tmp_path / "pyraspis.yaml"
     conf.write_text("ml:\n  iface: wlan0\nxdp:\n  iface: wlan0\n")
     alive, launched = set(), []
 
@@ -57,8 +57,8 @@ def test_only_while_practice_mode_is_on(rec):
     assert rec.launched == []
 
 
-def test_an_interface_hyeongi_watches_is_refused(rec):
-    assert "HYEONGI watches" in refused(rec, "nmap-syn", "wlan0", practice_state=ON)
+def test_an_interface_pyraspis_watches_is_refused(rec):
+    assert "Pyraspis watches" in refused(rec, "nmap-syn", "wlan0", practice_state=ON)
     assert rec.launched == []
     assert rec("nmap-syn", "wlan0", allow_watched=True, practice_state=ON) == 0     # said on purpose
 
@@ -116,7 +116,7 @@ def test_the_command_line(rec, monkeypatch, capsys):
     assert practice.main(["record", "hydra-ssh", "-i", "vboxnet0", "--attacker", "192.168.56.1",
                           "--victim", "192.168.56.101"]) == 0
     assert practice.main(["record", "x", "-i", "wlan0"]) == 2                       # refused, with the reason
-    assert "HYEONGI watches" in capsys.readouterr().err
+    assert "Pyraspis watches" in capsys.readouterr().err
     assert practice.main(["record", "stop"]) == 0
     assert practice.main(["records"]) == 0
     monkeypatch.setattr(practice.os, "geteuid", lambda: 1000)
@@ -150,7 +150,7 @@ def test_this_hosts_address_on_the_lab_network():
 
 
 def test_looking_needs_no_root_recording_does(rec, monkeypatch, capsys):
-    from hyeongi import ctl
+    from pyraspis import ctl
     monkeypatch.setattr(os, "geteuid", lambda: 1000)
     monkeypatch.setattr(practice, "state", lambda: None)
     for args in (["practice"], ["practice", "status"], ["practice", "records"]):
