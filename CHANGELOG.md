@@ -2,6 +2,16 @@
 
 ## 3.0.0 (in testing)
 
+**Small things after the rename**
+- rc83: `pyraspis score` reads compressed rotated alert files too (`eve.json.1.gz`,
+  `eve.json-20261227.gz`): a host whose Suricata log is rotated and compressed weekly
+  showed only the days since the last rotation. Files last written before the window
+  are not opened; a file cut short is skipped.
+  - `ml.eval` printed the lowest threshold meeting the target with two digits (0.66 for
+    0.6616), and the same flows gave a higher false-positive rate at the printed value.
+    It prints three digits, and the value it proposes for `ml.threshold` is rounded up.
+  - Tests: 1 more (278).
+
 **One name: Pyraspis**
 - rc82: `migrate-from-hyeongi.sh` stopped at the first step on a host whose old units had
   drop-in folders (`hyeongid.service.d`): it handed them to `rm`. They now move to the

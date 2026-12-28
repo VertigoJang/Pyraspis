@@ -37,6 +37,20 @@ def rows(tmp_path, lines, **over):
     return {r["rule"]: r for r in score.table(found, Ignore(), **judges(tmp_path, **over))}
 
 
+def test_rotated_files_are_read_compressed_or_not_and_old_ones_are_left_closed(tmp_path):
+    import gzip
+    p = tmp_path / "eve.json"
+    p.write_text(eve(900, ATK, 2001219, "ET SCAN Potential SSH Scan") + "\n")
+    (tmp_path / "eve.json.1").write_text(eve(800, CDN, 2001219, "ET SCAN Potential SSH Scan") + "\n")
+    for name, at in (("eve.json.2.gz", 700), ("eve.json-20261218.gz", 600)):
+        with gzip.open(tmp_path / name, "wt") as f:
+            f.write(eve(at, STRANGER, 2100498, "GPL ATTACK_RESPONSE id check") + "\n")
+    (tmp_path / "eve.json.3.gz").write_bytes(b"\x1f\x8b not really gzip")
+    os.utime(tmp_path / "eve.json-20261218.gz", (T0 - 5, T0 - 5))          # last written before the window
+    found = list(score.alerts_since(str(p), datetime.datetime(2026, 12, 19)))
+    assert sorted(a["src"] for a, _ in found) == sorted([ATK, CDN, STRANGER])
+
+
 def test_each_judge_speaks_for_what_it_knows(tmp_path):
     r = rows(tmp_path, [
         eve(150, ATK, 2001219, "ET SCAN Potential SSH Scan"),                 # the recording's attacker, in its time

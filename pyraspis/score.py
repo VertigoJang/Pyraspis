@@ -14,7 +14,7 @@ are "practice". Neither scores. One rule, one source and one day count once.
 Reads alert files, flow log, recording notes, manual-block log (root). Changes
 nothing: the last lines are proposals for the user.
 """
-import argparse, collections, csv, datetime, glob, json, os, sys
+import argparse, collections, csv, datetime, glob, gzip, json, os, sys
 
 from pyraspis import config, quality, status
 from pyraspis.alerts import (ENCRYPTED_PORTS, IGNORE_RANGES, PAYLOAD_PREFIXES, REVIEW_PREFIXES,
@@ -26,20 +26,26 @@ MIN_FALSE = 3        # sources judged false before a proposal
 
 
 def alerts_since(path, since):
-    """(alert, local time) of the alerts in `path` and its rotated files, none older than `since`."""
-    for p in [path] + rotated(path):
+    """(alert, local time) of the alerts in `path` and its rotated files (compressed
+    ones too), none older than `since`. A file last written before `since` is not opened."""
+    for p in [path] + rotated(path) + sorted(glob.glob(glob.escape(path) + "*.gz"), reverse=True):
         try:
-            f = open(p, "rb")
+            if os.path.getmtime(p) < since.timestamp():
+                continue
+            f = gzip.open(p, "rb") if p.endswith(".gz") else open(p, "rb")
         except OSError:
             continue
         with f:
-            for raw in f:
-                if b'"event_type"' in raw and b'"alert"' not in raw:
-                    continue                      # eve.json: flow, dns, stats lines
-                al = parse_alert(raw.decode("utf-8", "replace"))
-                t = alert_time(al.get("ts")) if al else None
-                if al and al.get("src") and t and t >= since:
-                    yield al, t
+            try:
+                for raw in f:
+                    if b'"event_type"' in raw and b'"alert"' not in raw:
+                        continue                  # eve.json: flow, dns, stats lines
+                    al = parse_alert(raw.decode("utf-8", "replace"))
+                    t = alert_time(al.get("ts")) if al else None
+                    if al and al.get("src") and t and t >= since:
+                        yield al, t
+            except (OSError, EOFError):           # a compressed file that is cut short
+                continue
 
 
 def recordings(path=None):
