@@ -1,5 +1,5 @@
 [Unit]
-Description=Run hy-wifi-watchdog every 2 minutes
+Description=Run srv-wifi-watchdog every 2 minutes
 
 [Timer]
 OnBootSec=3min

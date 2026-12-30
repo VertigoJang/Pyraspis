@@ -1,10 +1,10 @@
-"""Pyraspis benign traffic target: the files of /srv/hy-gen over TLS (port 8443).
+"""Pyraspis benign traffic target: the files of /srv/srv-gen over TLS (port 8443).
 The TLS handshake runs in the connection's own thread, so a slow client holds
 up nobody. Certificate and key come from systemd credentials (cert, key)."""
 import functools, http.server, os, ssl
 
-D = os.environ.get("HY_GEN_DIR", "/srv/hy-gen")
-PORT = int(os.environ.get("HY_GEN_TLS_PORT", "8443"))
+D = os.environ.get("SRV_GEN_DIR", "/srv/srv-gen")
+PORT = int(os.environ.get("SRV_GEN_TLS_PORT", "8443"))
 C = os.environ["CREDENTIALS_DIRECTORY"]
 CTX = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 CTX.load_cert_chain(os.path.join(C, "cert"), os.path.join(C, "key"))

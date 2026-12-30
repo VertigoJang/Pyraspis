@@ -3,7 +3,7 @@ Description=Pyraspis: count what yesterday's flow log holds (pyraspis quality)
 
 [Service]
 Type=oneshot
-WorkingDirectory=/home/hyeongi-debian/projects/pyraspis
+WorkingDirectory=/home/Debian/projects/pyraspis
 Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 ExecStart=/usr/bin/python3 -m pyraspis.quality --write --yesterday
 Nice=19
@@ -11,5 +11,5 @@ IOSchedulingClass=idle
 CPUQuota=50%
 MemoryMax=300M
 TimeoutStartSec=15min
-StandardOutput=append:/var/log/hy-quality.log
-StandardError=append:/var/log/hy-quality.log
+StandardOutput=append:/var/log/srv-quality.log
+StandardError=append:/var/log/srv-quality.log

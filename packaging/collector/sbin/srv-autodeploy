@@ -1,11 +1,11 @@
 set -u
-LIVE=${HY_LIVE:-/home/hyeongi-debian/projects/pyraspis}
-CI=${HY_CI:-/home/hyeongi-debian/hy-ci/pyraspis}
-RUNAS=${HY_USER-hyeongi-debian}
-STATE=${HY_STATE:-/var/lib/hy-autodeploy}
-LOG=${HY_LOG:-/var/log/hy-autodeploy.log}
-HOLD=${HY_HOLD:-/etc/hy-autodeploy.hold}
-WAIT=${HY_WAIT:-15}
+LIVE=${SRV_LIVE:-/home/Debian/projects/pyraspis}
+CI=${SRV_CI:-/home/Debian/srv-ci/pyraspis}
+RUNAS=${SRV_USER-Debian}
+STATE=${SRV_STATE:-/var/lib/srv-autodeploy}
+LOG=${SRV_LOG:-/var/log/srv-autodeploy.log}
+HOLD=${SRV_HOLD:-/etc/srv-autodeploy.hold}
+WAIT=${SRV_WAIT:-15}
 UHOME=$([ -n "$RUNAS" ] && getent passwd "$RUNAS" | cut -d: -f6)
 as() { if [ -n "$RUNAS" ]; then runuser -u "$RUNAS" -- env HOME="$UHOME" USER="$RUNAS" LOGNAME="$RUNAS" "$@"; else "$@"; fi; }
 say() { echo "$(date '+%F %T') $*" >> "$LOG"; }

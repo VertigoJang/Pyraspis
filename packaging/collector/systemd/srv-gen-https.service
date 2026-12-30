@@ -4,9 +4,9 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
-ExecStart=/usr/bin/python3 /usr/local/bin/hy-gen-https
-LoadCredential=cert:/etc/hy-gen/tls.crt
-LoadCredential=key:/etc/hy-gen/tls.key
+ExecStart=/usr/bin/python3 /usr/local/bin/srv-gen-https
+LoadCredential=cert:/etc/srv-gen/tls.crt
+LoadCredential=key:/etc/srv-gen/tls.key
 DynamicUser=yes
 ProtectSystem=strict
 ProtectHome=yes

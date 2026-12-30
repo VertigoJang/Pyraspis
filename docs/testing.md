@@ -42,10 +42,10 @@ Debian 13과 Arch 계열에서는 `enforce: false`로만 돌렸습니다. 차단
 공격용 가상 머신이 없어도 같은 컴퓨터 안에 격리된 공격자를 만들 수 있습니다.
 
 ```bash
-sudo bash packaging/lab-netns.sh up          # hyatk(10.199.0.2) ⇄ hy-host(10.199.0.1)
-sudo pyraspis demo on hy-host --model 모델파일
-sudo ip netns exec hyatk nmap -n -sS -p 1-1000 10.199.0.1
-sudo ip netns exec hyatk timeout 10 hping3 -S -p 80 -i u1000 10.199.0.1
+sudo bash packaging/lab-netns.sh up          # labatk(10.199.0.2) ⇄ lab-host(10.199.0.1)
+sudo pyraspis demo on lab-host --model 모델파일
+sudo ip netns exec labatk nmap -n -sS -p 1-1000 10.199.0.1
+sudo ip netns exec labatk timeout 10 hping3 -S -p 80 -i u1000 10.199.0.1
 sudo pyraspis demo off
 sudo bash packaging/lab-netns.sh mode drop   # 피해자 응답 방식 전환 (rst|drop|reject)
 sudo bash packaging/lab-netns.sh down

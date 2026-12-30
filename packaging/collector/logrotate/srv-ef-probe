@@ -1,4 +1,4 @@
-/var/log/hy-quality.log {
+/var/log/srv-ef-probe.log {
     size 1M
     rotate 3
     missingok

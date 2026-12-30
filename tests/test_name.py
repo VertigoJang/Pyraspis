@@ -1,4 +1,4 @@
-"""One name everywhere: Pyraspis (rc81). The old name stays in the history and in the
+"""One name everywhere: Pyraspis (rc81, and no exception since rc84). The old name stays in the history and in the
 script that moves an old installation, nowhere else."""
 import os, re, subprocess
 
@@ -6,7 +6,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAGLINE = "AI Firewall for Your Host: Detect, Block, Review"
 OLD = "hye" + "ongi"
 ALLOWED = {"CHANGELOG.md", "docs/linux.md", "packaging/migrate-from-%s.sh" % OLD}     # history, how to move, the mover
-KEPT = [OLD + "debian", OLD + "-debian", OLD + "pc", "ollama-hold@" + OLD]   # a host, an account, an alias, a shared unit
 
 
 def read(*parts):
@@ -33,8 +32,6 @@ def test_the_old_name_is_only_where_it_is_meant_to_be():
             text = read(f)
         except (UnicodeDecodeError, OSError):
             continue
-        for k in KEPT:
-            text = text.replace(k, "")
         left += ["%s:%d" % (f, n) for n, line in enumerate(text.split("\n"), 1) if OLD in line.lower()]
     assert left == []
     assert len(re.findall(OLD, read("README.md"), re.I)) == 3     # one sentence: the old name, twice, and the script

@@ -3,7 +3,7 @@ Description=Pyraspis benign traffic generator (laptop to mini PC)
 After=network-online.target
 
 [Service]
-ExecStart=/usr/bin/python3 %h/.local/bin/hy-gen.py
+ExecStart=/usr/bin/python3 %h/.local/bin/srv-gen.py
 Restart=always
 RestartSec=60
 Nice=10

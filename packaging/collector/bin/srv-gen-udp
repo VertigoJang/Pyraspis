@@ -4,9 +4,9 @@ query service or the far end of a voice call. Only the home network, Tailscale
 and this host get an answer, at most 400 answers a second in all."""
 import ipaddress, os, socket, struct, time
 
-PORT = int(os.environ.get("HY_GEN_UDP_PORT", "8053"))
+PORT = int(os.environ.get("SRV_GEN_UDP_PORT", "8053"))
 ALLOW = [ipaddress.ip_network(n) for n in
-         os.environ.get("HY_GEN_ALLOW", "192.0.2.0/24,100.64.0.0/10,127.0.0.0/8").split(",")]
+         os.environ.get("SRV_GEN_ALLOW", "192.0.2.0/24,100.64.0.0/10,127.0.0.0/8").split(",")]
 RATE = 400.0
 
 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)

@@ -4,4 +4,4 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/sbin/hy-ef-probe
+ExecStart=/usr/local/sbin/srv-ef-probe

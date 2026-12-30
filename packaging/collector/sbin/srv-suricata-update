@@ -1,5 +1,5 @@
 set -u
-LOG=/var/log/hy-suricata-update.log
+LOG=/var/log/srv-suricata-update.log
 R=/var/lib/suricata/rules/suricata.rules
 say() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 before=$(sha256sum "$R" 2>/dev/null | cut -d" " -f1)

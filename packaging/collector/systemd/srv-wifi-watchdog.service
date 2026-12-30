@@ -4,4 +4,4 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/bin/sh /usr/local/sbin/hy-wifi-watchdog
+ExecStart=/bin/sh /usr/local/sbin/srv-wifi-watchdog

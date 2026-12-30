@@ -187,8 +187,8 @@ Ollama를 늘 켜 두지 않는 컴퓨터에서는 검토가 모델을 부를 �
 
 ```yaml
 triage:
-  start_cmd: systemctl --user -M USER@ start ollama-hold@hyeongi.service
-  stop_cmd: systemctl --user -M USER@ stop ollama-hold@hyeongi.service
+  start_cmd: systemctl --user -M USER@ start ollama-hold@pyraspis.service
+  stop_cmd: systemctl --user -M USER@ stop ollama-hold@pyraspis.service
   start_wait: 45
 ```
 

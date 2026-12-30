@@ -1,4 +1,4 @@
-/var/log/hy-autodeploy.log {
+/var/log/srv-autodeploy.log {
     size 1M
     rotate 3
     missingok

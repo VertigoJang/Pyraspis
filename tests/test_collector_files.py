@@ -10,10 +10,10 @@ BAD = re.compile(r"192\.168\.|\b100\.(?!64\.0\.0)\d+\.\d+\.\d+|([0-9a-fA-F]{2}:)
 def test_every_timer_has_its_unit_and_its_script_and_they_parse(tmp_path):
     for n in NAMES + ["quality"]:
         for end in (".service", ".timer"):
-            assert os.path.isfile(os.path.join(C, "systemd", "hy-" + n + end)), n + end
+            assert os.path.isfile(os.path.join(C, "systemd", "srv-" + n + end)), n + end
     for n in NAMES:
-        assert subprocess.run(["bash", "-n", os.path.join(C, "sbin", "hy-" + n)]).returncode == 0, n
-    for p in ("bin/hy-gen-https", "bin/hy-gen-udp", "client/hy-gen.py"):
+        assert subprocess.run(["bash", "-n", os.path.join(C, "sbin", "srv-" + n)]).returncode == 0, n
+    for p in ("bin/srv-gen-https", "bin/srv-gen-udp", "client/srv-gen.py"):
         py_compile.compile(os.path.join(C, p), cfile=str(tmp_path / "x.pyc"), doraise=True)
 
 
@@ -31,7 +31,7 @@ def test_no_home_address_key_or_notification_setting_is_in_the_copies():
 
 
 def test_the_deploy_script_can_be_held_tests_first_and_rolls_back():
-    with open(os.path.join(C, "sbin", "hy-autodeploy"), encoding="utf-8") as f:
+    with open(os.path.join(C, "sbin", "srv-autodeploy"), encoding="utf-8") as f:
         t = f.read()
-    assert "hy-autodeploy.hold" in t and "pytest" in t and "--ff-only" in t and "ROLLED BACK" in t
+    assert "srv-autodeploy.hold" in t and "pytest" in t and "--ff-only" in t and "ROLLED BACK" in t
     assert t.index("pytest") < t.index("--ff-only") < t.index("ROLLED BACK")

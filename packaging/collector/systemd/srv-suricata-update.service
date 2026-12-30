@@ -4,5 +4,5 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/bin/bash /usr/local/sbin/hy-suricata-update
+ExecStart=/bin/bash /usr/local/sbin/srv-suricata-update
 Nice=10

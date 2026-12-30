@@ -2,6 +2,16 @@
 
 ## 3.0.0 (in testing)
 
+**No old name left on the machines**
+- rc84: the collector's files are named `srv-*` (they were `hy-*`), their settings `SRV_*`, and
+  their defaults name the account `Debian`. The lab's names are `labatk`, `lab-host`, `lab-atk`
+  and the table `pyraspislab`. The example for Ollama on demand names
+  `ollama-hold@pyraspis.service`. The old name stays in this file, in `docs/linux.md` and in
+  `migrate-from-hyeongi.sh` only.
+  - A host set up from `packaging/collector` before this needs its installed files and units
+    renamed the same way.
+  - Tests: 278 (the name test keeps no exception).
+
 **Small things after the rename**
 - rc83: `pyraspis score` reads compressed rotated alert files too (`eve.json.1.gz`,
   `eve.json-20261227.gz`): a host whose Suricata log is rotated and compressed weekly

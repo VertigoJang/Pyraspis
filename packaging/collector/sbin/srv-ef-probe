@@ -3,11 +3,11 @@
 # On 2026-12-13 and 12-16 packets this host sent with that mark stopped being
 # delivered while unmarked ones went through, until a reboot. This only logs:
 # a line when the state changes, and a line every run in which the marked ping
-# fails while the plain one works. Log: /var/log/hy-ef-probe.log
+# fails while the plain one works. Log: /var/log/srv-ef-probe.log
 GW=$(ip -4 route show default | awk "{print \$3; exit}")
 [ -n "$GW" ] || exit 0
-LOG=/var/log/hy-ef-probe.log
-STATE=/run/hy-ef-probe.state
+LOG=/var/log/srv-ef-probe.log
+STATE=/run/srv-ef-probe.state
 plain=fail
 ef=fail
 ping -c 2 -W 2 -q "$GW" >/dev/null 2>&1 && plain=ok

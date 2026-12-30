@@ -1,7 +1,7 @@
 """Demo mode: point Pyraspis at an isolated lab interface for a presentation.
 
   sudo pyraspis demo on vboxnet0     # VirtualBox host-only network to an attacker VM
-  sudo pyraspis demo on hy-host      # attacker in a network namespace (packaging/lab-netns.sh)
+  sudo pyraspis demo on lab-host      # attacker in a network namespace (packaging/lab-netns.sh)
   sudo pyraspis demo on vboxnet0 --model ~/pyraspis-data/pyraspis-model-v1.joblib
                                       # ... and use this ML model only while in demo mode
   sudo pyraspis demo status
@@ -65,7 +65,7 @@ def on(iface, model=None):
         sys.exit(f"[x] practice mode is on since {ps['start']}; end it first: sudo pyraspis practice end")
     if not os.path.exists(f"/sys/class/net/{iface}"):
         sys.exit(f"[x] no interface {iface}. Start the attacker VM with its host-only adapter, or "
-                 "run `sudo bash packaging/lab-netns.sh up` for hy-host, first "
+                 "run `sudo bash packaging/lab-netns.sh up` for lab-host, first "
                  "(VirtualBox creates vboxnet0 then); ip -br link")
     os.makedirs(STATE)
     shutil.copy2(CONF, os.path.join(STATE, "pyraspis.yaml"))

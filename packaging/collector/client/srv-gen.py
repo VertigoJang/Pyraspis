@@ -1,15 +1,15 @@
 import csv, http.client, math, os, random, re, socket, ssl, struct, subprocess, sys, threading, time
 
-HOST = os.environ.get("HY_GEN_HOST", "192.0.2.33")
-NET = os.environ.get("HY_GEN_NET", "192.0.2.")
-USER = os.environ.get("HY_GEN_USER", "hyeongi-debian")
-PORT = int(os.environ.get("HY_GEN_PORT", "8080"))
-TLS_PORT = int(os.environ.get("HY_GEN_TLS_PORT", "8443"))
-UDP_PORT = int(os.environ.get("HY_GEN_UDP_PORT", "8053"))
-CA = os.path.expanduser("~/.config/hy-gen/tls.crt")
+HOST = os.environ.get("SRV_GEN_HOST", "192.0.2.33")
+NET = os.environ.get("SRV_GEN_NET", "192.0.2.")
+USER = os.environ.get("SRV_GEN_USER", "Debian")
+PORT = int(os.environ.get("SRV_GEN_PORT", "8080"))
+TLS_PORT = int(os.environ.get("SRV_GEN_TLS_PORT", "8443"))
+UDP_PORT = int(os.environ.get("SRV_GEN_UDP_PORT", "8053"))
+CA = os.path.expanduser("~/.config/srv-gen/tls.crt")
 TLS_SHARE = 0.6         # most web traffic is TLS
-KEY = os.path.expanduser("~/.ssh/hy_gen_ed25519")
-STATE = os.path.expanduser("~/.local/state/hy-gen")
+KEY = os.path.expanduser("~/.ssh/srv_gen_ed25519")
+STATE = os.path.expanduser("~/.local/state/srv-gen")
 LOG = os.path.join(STATE, "actions.csv")
 SSH = ["ssh", "-F", "none", "-i", KEY, "-o", "IdentitiesOnly=yes", "-o", "IdentityAgent=none",
        "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=8",

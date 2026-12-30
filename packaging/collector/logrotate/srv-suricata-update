@@ -1,4 +1,4 @@
-/var/log/hy-suricata-update.log {
+/var/log/srv-suricata-update.log {
     size 1M
     rotate 3
     missingok
